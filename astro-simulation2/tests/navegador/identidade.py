@@ -1,0 +1,42 @@
+from playwright.sync_api import sync_playwright
+import os, tempfile
+from pathlib import Path
+url = (Path(__file__).resolve().parents[2] / 'dist' / 'Astro Simulation.html').as_uri()
+out = os.environ.get('SAIDA_TESTES') or tempfile.mkdtemp(prefix='astro-simulation-')
+erros = []
+def ok(c, m, x=''):
+    print(('ok   ' if c else 'FALHA ') + m + (('  ' + str(x)) if x else ''))
+    if not c: erros.append(m)
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    pg = b.new_page(viewport={'width': 1440, 'height': 900})
+    pg.on('pageerror', lambda e: erros.append('pageerror: ' + str(e)))
+    pg.on('console', lambda m: m.type == 'error' and 'ERR_FAILED' not in m.text and erros.append('console: ' + m.text))
+    pg.route('https://fonts.googleapis.com/**', lambda r: r.abort())
+    pg.goto(url); pg.wait_for_timeout(500)
+    ok(pg.title() == 'Astro Simulation', 'título da página', pg.title())
+    ok(pg.inner_text('.marca h1') == 'Astro Simulation', 'nome do programa no cabeçalho')
+    ok('astrogenius robotics team' in pg.inner_text('.marca .equipe').lower(), 'nome da equipe no cabeçalho', pg.inner_text('.marca .equipe'))
+    img = pg.locator('.logo-equipe')
+    ok(img.is_visible() and img.evaluate('i => i.complete && i.naturalWidth > 100'), 'logo carregado e visível')
+    ok('Astrogenius' in (img.get_attribute('alt') or ''), 'logo tem texto alternativo')
+    ok(pg.evaluate("document.querySelector('link[rel=icon]').href.startsWith('data:image/png')"), 'ícone da aba é o logo')
+    cod = pg.evaluate("OficinaOBR.gerarSpike(OficinaOBR.estado.robo, OficinaOBR.estado.programa).split('\\n')[0]")
+    ok('Astro Simulation' in cod and 'Astrogenius Robotics Team' in cod, 'código gerado cita programa e equipe', cod)
+    pg.evaluate("OficinaOBR.salvarLocal()"); pg.wait_for_timeout(500)
+    ok(pg.evaluate("localStorage.getItem('oficina-obr-v2') !== null"), 'projeto salvo na chave antiga (projetos já guardados continuam abrindo)')
+    pg.screenshot(path=out + '/identidade-claro.png', clip={'x': 0, 'y': 0, 'width': 1440, 'height': 160})
+    esc = b.new_page(viewport={'width': 1440, 'height': 900}, color_scheme='dark')
+    esc.route('https://fonts.googleapis.com/**', lambda r: r.abort())
+    esc.goto(url); esc.wait_for_timeout(400)
+    esc.screenshot(path=out + '/identidade-escuro.png', clip={'x': 0, 'y': 0, 'width': 1440, 'height': 160})
+    cel = b.new_page(viewport={'width': 390, 'height': 800}, color_scheme='dark')
+    cel.route('https://fonts.googleapis.com/**', lambda r: r.abort())
+    cel.goto(url); cel.wait_for_timeout(400)
+    ok(cel.evaluate('document.documentElement.scrollWidth') <= 391, 'celular: sem rolagem horizontal', cel.evaluate('document.documentElement.scrollWidth'))
+    ok(cel.locator('.logo-equipe').is_visible() and cel.locator('.marca .equipe').is_visible(), 'celular: logo e equipe visíveis')
+    cel.screenshot(path=out + '/identidade-celular.png', clip={'x': 0, 'y': 0, 'width': 390, 'height': 300})
+    b.close()
+print('saída em', out)
+print('erros:', erros)
