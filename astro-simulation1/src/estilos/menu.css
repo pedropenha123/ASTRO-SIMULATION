@@ -1,0 +1,26 @@
+/* ===== Menu lateral. ===== */
+/* ---- Menu lateral ---- */
+.marca .selo-sim { font: 600 10.5px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--warn); border: 1px solid currentColor; border-radius: 4px; padding: 3px 5px; }
+.corpo { flex: 1; min-height: 0; display: flex; gap: 12px; align-items: stretch; }
+.menu { width: 188px; flex: none; flex-direction: column; flex-wrap: nowrap; gap: 1px; overflow: auto; padding: 2px 2px 8px 0; align-content: flex-start; }
+.menu h3 { font: 600 10.5px/1 var(--f-mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 12px 8px 4px; }
+.menu h3:first-child { margin-top: 2px; }
+.menu button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: none; border: 0; border-left: 3px solid transparent; border-radius: 0 6px 6px 0; padding: 6px 8px 6px 9px; min-height: 31px; color: var(--muted); font-weight: 500; font-size: 13.5px; }
+.menu button svg { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.menu button:hover { color: var(--ink); background: var(--surface-2); border-color: transparent; }
+.menu button[aria-selected="true"] { color: var(--ink); background: var(--surface); border-left-color: var(--accent); font-weight: 600; }
+.mod { display: none; }
+.vista.mod.ativa { display: block; overflow: auto; height: 100%; }
+@media (max-width: 1199px) {
+  .corpo { align-items: flex-start; }
+  .menu { position: sticky; top: 0; max-height: 100vh; }
+}
+@media (max-width: 999px) {
+  .corpo { flex-direction: column; gap: 6px; }
+  .menu { width: 100%; max-height: none; position: static; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 0 0 6px; border-bottom: 1px solid var(--line); }
+  .menu h3 { display: none; }
+  .menu button { width: auto; white-space: nowrap; flex: none; border-left: 0; border-bottom: 3px solid transparent; border-radius: 0; }
+  .menu button[aria-selected="true"] { border-bottom-color: var(--accent); }
+  .vista.mod.ativa { height: auto; overflow: visible; }
+  main { width: 100%; }
+}

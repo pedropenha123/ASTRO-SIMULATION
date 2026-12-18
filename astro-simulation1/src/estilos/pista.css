@@ -1,0 +1,21 @@
+/* ===== Tela Pista: arena e painel de simulação. ===== */
+/* ---- Pista ---- */
+#v-pista { grid-template-rows: minmax(0, 1fr); height: 100%; }
+.pista-painel { display: flex; flex-direction: column; overflow: auto; }
+.arena-caixa { position: relative; flex: 1 0 auto; min-height: 240px; display: flex; align-items: center; justify-content: center; padding: 10px; background: var(--surface-2); }
+#arena { display: block; touch-action: none; border-radius: 3px; box-shadow: 0 1px 6px rgba(0,0,0,.25); }
+.cartaz { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(360px, calc(100% - 24px)); background: var(--surface); border: 2px solid var(--ink); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+.cartaz strong { font-family: var(--f-display); font-size: 16px; }
+.placar { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 8px 12px; border-top: 1px solid var(--line); font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.placar b { font-size: 17px; font-weight: 600; }
+.placar span { color: var(--muted); font-size: 12px; }
+.leituras { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 8px 12px; border-top: 1px solid var(--line); align-items: center; font-family: var(--f-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chips { display: flex; gap: 3px; align-items: center; }
+.chip { width: 26px; height: 22px; border-radius: 4px; border: 1px solid var(--line); display: grid; place-items: center; font-size: 10px; }
+#monitor { margin: 0; padding: 8px 12px; border-top: 1px solid var(--line); font: 12px/1.5 var(--f-mono); height: 74px; overflow: auto; color: var(--muted); white-space: pre-wrap; flex: none; }
+.ladrilhos { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-bottom: 1px solid var(--line); align-items: center; }
+.ladrilhos button { padding: 2px; min-height: 0; line-height: 0; }
+.ladrilhos button.texto { line-height: 1.2; padding: 5px 10px; min-height: 32px; }
+.ladrilhos canvas { width: 40px; height: 40px; }
+.ladrilhos p { flex-basis: 100%; }
+label.marca-caixa { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--muted); }

@@ -1,0 +1,130 @@
+# Mapa do código
+
+Gerado por `node ferramentas/mapa.mjs`. Cada arquivo começa com um comentário que diz para que serve.
+
+- **ativos/**
+  - `logo-astrogenius.png`
+- **dominio/**
+  - **configuracao/**
+    - `fisica.js` (22 linhas): Parâmetros da física do simulador.
+    - `regras.js` (29 linhas): Regras de pontuação da prova (configuráveis).
+  - **pista/**
+    - `consulta.js` (104 linhas): Consultas à pista: distância até a linha, cor do piso, relevo e colisões.
+    - `formas.js` (33 linhas): Traçados de linha dos ladrilhos (arcos, curvas, cruzamentos e marcas verdes).
+    - `ladrilhos.js` (26 linhas): Tipos de ladrilho da pista.
+    - `pistas.js` (26 linhas): Pistas prontas.
+    - `rota.js` (55 linhas): Rota ideal sobre a pista e avisos sobre o traçado.
+  - **programa/**
+    - `blocos.js` (65 linhas): Definição dos blocos de programação.
+    - `exemplos.js` (110 linhas): Programas de exemplo em blocos.
+    - `js-padrao.js` (14 linhas): Programa padrão em JavaScript de um projeto novo.
+    - `verificacao.js` (34 linhas): Confere se o programa combina com os sensores do robô.
+  - **robo/**
+    - `bico.js` (89 linhas): Bico do robô: perfil lateral, chanfros e malha para a vista 3D.
+    - `chassis.js` (39 linhas): Chassis prontos.
+    - `checklist.js` (25 linhas): Checklist de montagem.
+    - `formas.js` (16 linhas): Formas geométricas básicas das peças e conversão para as coordenadas do robô.
+    - `geometria.js` (119 linhas): Geometria do robô montado: casco, apoios, alcance dos sensores e ângulo de rampa.
+    - `pecas.js` (42 linhas): Catálogo de peças, modelos de motor e criação de peças.
+    - `portas.js` (32 linhas): Portas do hub SPIKE e ligação dos dispositivos.
+  - `projeto.js` (117 linhas): Validação de um projeto aberto de arquivo.
+- **estilos/**
+  - `assistente.css`
+  - `base.css`
+  - `blocos.css`
+  - `componentes.css`
+  - `layout.css`
+  - `menu.css`
+  - `montar.css`
+  - `ordem.txt`
+  - `pista.css`
+  - `spike.css`
+  - `tokens.css`
+- **nucleo/**
+  - `constantes.js` (11 linhas): Constantes físicas e de pista usadas por todas as camadas.
+  - `identidade.js` (4 linhas): Nome do programa e da equipe: usado na tela, nos arquivos exportados e no código gerado.
+  - `ids.js` (5 linhas): Identificadores únicos para peças e blocos.
+  - `matematica.js` (20 linhas): Funções matemáticas e estatísticas gerais.
+  - `poligonos.js` (23 linhas): Área e triangulação de polígonos.
+  - `texto.js` (4 linhas): Tratamento de texto.
+- **servicos/**
+  - **analise/**
+    - `armazenamento.js` (67 linhas): Armazenamento das execuções no navegador.
+    - `ensaios.js` (135 linhas): Ensaios de diagnóstico (reta, curva, aceleração, sensores) rodados no simulador.
+    - `problemas.js` (64 linhas): Problemas de navegação detectados numa gravação.
+    - `registro.js` (81 linhas): Registro de uma execução simulada e suas métricas.
+  - **assistente/**
+    - `assistente.js` (144 linhas): Assistente técnico: diagnóstico do projeto e respostas por regras.
+    - `topicos.js` (105 linhas): Base de conceitos de robótica do assistente técnico.
+  - **codigo/**
+    - `blocos.js` (81 linhas): Analisador de programas em blocos.
+    - `comum.js` (58 linhas): Utilidades dos analisadores de código.
+    - `index.js` (15 linhas): Analisador de código: ponto de entrada.
+    - `javascript.js` (77 linhas): Analisador de programas em JavaScript.
+    - `otimizar.js` (39 linhas): Sugestões de melhoria do código.
+    - `python.js` (83 linhas): Analisador de programas em Python (MicroPython do SPIKE).
+  - **eletronica/**
+    - `verificacao.js` (63 linhas): Verificação elétrica: portas, I²C e coerência com o código gerado.
+  - **ensino/**
+    - `desafios.js` (67 linhas): Desafios prontos e sua avaliação no simulador.
+    - `exercicios.js` (65 linhas): Exercícios de lógica com testes automáticos.
+    - `modelos-js.js` (121 linhas): Modelos de programa em JavaScript para estudar e rodar no simulador.
+    - `referencia.js` (37 linhas): Referência da API de JavaScript e tabela de algoritmos de navegação.
+  - **fabricacao/**
+    - `modelo3d.js` (36 linhas): Malha STL do chassi e molde plano para corte.
+  - **spike/**
+    - `gerador.js` (202 linhas): Gerador de código Python para o hub SPIKE Prime e listas de ligação e compras.
+- **simulacao/**
+  - `auxiliares.js` (12 linhas): Constantes e geometria usadas pelo motor de simulação.
+  - `garra.js` (25 linhas): Garra e vítimas da sala de resgate.
+  - `gravacao.js` (47 linhas): Eventos e gravação de amostras da execução.
+  - `interprete.js` (96 linhas): Interpretador do programa: executa blocos e programas em JavaScript.
+  - `pontuacao.js` (57 linhas): Pontuação, chegada e falhas da prova.
+  - `programa-js.js` (89 linhas): Programas em JavaScript: proteção de laços, compilação e API do robô.
+  - `sensores.js` (57 linhas): Sensores simulados: luz, cor, posição da linha, distância e giroscópio.
+  - `sim.js` (215 linhas): O simulador: estado do robô, passo de física e montagem dos métodos.
+- **ui/**
+  - **app/**
+    - `arquivos.js` (31 linhas): Copiar texto e salvar arquivos (no navegador ou dentro do Claude).
+    - `depuracao.js` (19 linhas): Interface de depuração: usada pelos testes automáticos e para inspecionar o projeto no console (window.OficinaOBR).
+    - `estado.js` (40 linhas): Estado do projeto aberto, gravação local e avisos.
+    - `navegacao.js` (73 linhas): Menu lateral e troca de abas.
+    - `principal.js` (81 linhas): Início do aplicativo: liga as telas, o menu e os botões da barra superior.
+    - `telas.js` (6 linhas): Registros das telas: ciclo de vida (MODULOS) e interface pública (TELAS).
+  - **base/**
+    - `arena.js` (158 linhas): Desenho da arena (ladrilhos, cenário e robô) em canvas.
+    - `componentes.js` (89 linhas): Componentes de interface compartilhados pelas telas.
+    - `dom.js` (25 linhas): Criação de elementos DOM e SVG.
+    - `formato.js` (11 linhas): Formatação de números, tempo e datas em português do Brasil.
+    - `graficos.js` (121 linhas): Gráficos de linha e dispersão em SVG e ajuste de arenas em canvas.
+  - **telas/**
+    - **academia/**
+      - `index.js` (259 linhas): Tela Academia: desafios, exercícios e programação.
+    - **arduino/**
+      - `index.js` (26 linhas): Tela do código SPIKE (Python) e lista de ligações e compras.
+    - **assistente/**
+      - `index.js` (180 linhas): Tela Assistente técnico.
+    - **blocos/**
+      - `index.js` (367 linhas): Tela Programar: editor de blocos e teste.
+    - **codigo/**
+      - `index.js` (90 linhas): Tela Analisador de código.
+    - **competicao/**
+      - `index.js` (212 linhas): Tela Competição: provas completas com pontuação.
+    - **desafios/**
+      - `index.js` (391 linhas): Tela Editor de desafios.
+    - **desempenho/**
+      - `index.js` (207 linhas): Tela Desempenho: estatísticas e importação de provas reais.
+    - **diagnostico/**
+      - `index.js` (229 linhas): Tela Diagnóstico e física.
+    - **eletronica/**
+      - `index.js` (130 linhas): Tela Eletrônica: esquema de ligações.
+    - **montar/**
+      - `index.js` (471 linhas): Tela Montar: edição 2D do robô, peças e bico.
+      - `vista3d.js` (181 linhas): Vista 3D do robô (WebGL).
+    - **pista/**
+      - `index.js` (324 linhas): Tela Pista: editor de pista e simulação.
+    - **replay/**
+      - `index.js` (223 linhas): Tela Replay: reprodução de execuções gravadas.
+    - **sensores/**
+      - `index.js` (202 linhas): Tela Sensores: laboratório de sensores.
+- `index.html`

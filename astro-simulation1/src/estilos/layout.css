@@ -1,0 +1,23 @@
+/* ===== Estrutura da página: cabeçalho, abas, área principal e painéis. ===== */
+.topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 10px 0; }
+.marca { display: flex; align-items: center; gap: 10px; }
+.marca h1 { font-size: 19px; font-weight: 700; line-height: 1.1; }
+.marca-nome { display: grid; gap: 2px; min-width: 0; }
+.marca .equipe { font: 600 10.5px/1.1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.logo-equipe { width: 44px; height: 44px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px var(--line); }
+.abas { display: flex; gap: 2px; flex-wrap: wrap; }
+.abas:not(.menu) button { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; font-family: var(--f-display); font-weight: 600; font-size: 15px; color: var(--muted); padding: 6px 10px; }
+.abas:not(.menu) button b { font-family: var(--f-mono); font-size: 11px; margin-right: 3px; font-weight: 600; }
+.abas:not(.menu) button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.acoes { margin-left: auto; display: flex; gap: 6px; }
+
+main { flex: 1; min-height: 0; min-width: 0; }
+.vista { display: none; gap: 12px; min-width: 0; min-height: 0; }
+main[data-aba="montar"] #v-montar, main[data-aba="programar"] #v-programar, main[data-aba="pista"] #v-pista, main[data-aba="arduino"] #v-arduino { display: grid; }
+.painel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-width: 0; min-height: 0; }
+.rolar { overflow: auto; }
+.secao { padding: 12px; display: grid; gap: 8px; align-content: start; }
+.secao + .secao { border-top: 1px solid var(--line); }
+.barra { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px; border-bottom: 1px solid var(--line); }
+.nota { color: var(--muted); font-size: 12.5px; margin: 0; }
+.so-largo { display: none; }

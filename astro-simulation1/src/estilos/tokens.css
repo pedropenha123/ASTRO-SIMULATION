@@ -1,0 +1,24 @@
+/* ===== Cores, fontes e tema escuro (as telas só usam estas variáveis). ===== */
+:root {
+  --bg: #e6eaee; --surface: #ffffff; --surface-2: #f1f4f6; --ink: #15191d; --muted: #576470; --line: #cbd3da;
+  --accent: #b84a00; --accent-ink: #ffffff; --ok: #0a7a41; --bad: #bd2a22; --tape: #15191d; --grid: #dbe1e6; --grid-2: #bac4cc;
+  --s1: #2360bd; --s2: #c2570a; --s3: #1f8a5b; --s4: #8e3b8f; --s5: #7a6a00; --warn: #a15c00;
+  --c-mov: #2360bd; --c-sen: #0a6e80; --c-ctl: #8f5600; --c-log: #2d7338; --c-var: #9c3573; --c-sin: #5845ad; --c-fn: #a1372d;
+  --f-display: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
+  --f-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1214; --surface: #181d21; --surface-2: #20262b; --ink: #e6ebef; --muted: #98a5af; --line: #313a42;
+    --accent: #ff8a33; --accent-ink: #1d0e00; --ok: #4ccb87; --bad: #ff7b72; --tape: #e6ebef; --grid: #252d33; --grid-2: #3a454e;
+    --s1: #6aa5ff; --s2: #ff9a52; --s3: #52d19a; --s4: #d58be0; --s5: #d8c34a; --warn: #f0b24d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1214; --surface: #181d21; --surface-2: #20262b; --ink: #e6ebef; --muted: #98a5af; --line: #313a42;
+  --accent: #ff8a33; --accent-ink: #1d0e00; --ok: #4ccb87; --bad: #ff7b72; --tape: #e6ebef; --grid: #252d33; --grid-2: #3a454e;
+  --s1: #6aa5ff; --s2: #ff9a52; --s3: #52d19a; --s4: #d58be0; --s5: #d8c34a; --warn: #f0b24d;
+  color-scheme: dark;
+}

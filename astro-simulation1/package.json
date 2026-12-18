@@ -1,0 +1,18 @@
+{
+  "name": "astro-simulation",
+  "version": "5.0.0",
+  "private": true,
+  "description": "Astro Simulation, da Astrogenius Robotics Team: montagem, programação, simulação e análise de robôs para a Olimpíada Brasileira de Robótica (SPIKE Prime).",
+  "scripts": {
+    "construir": "node ferramentas/construir.mjs",
+    "verificar": "node ferramentas/verificar.mjs",
+    "mapa": "node ferramentas/mapa.mjs",
+    "testar": "node tests/rodar.mjs",
+    "testar:tudo": "node tests/rodar.mjs --navegador",
+    "pronto": "npm run verificar && npm run construir && npm run testar:tudo"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "playwright": "^1.50.0"
+  }
+}
