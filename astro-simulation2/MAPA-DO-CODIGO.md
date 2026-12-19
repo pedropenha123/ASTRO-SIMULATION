@@ -96,22 +96,25 @@ Gerado por `node ferramentas/mapa.mjs`. Cada arquivo começa com um comentário 
     - `componentes.js` (89 linhas): Componentes de interface compartilhados pelas telas.
     - `dom.js` (25 linhas): Criação de elementos DOM e SVG.
     - `formato.js` (11 linhas): Formatação de números, tempo e datas em português do Brasil.
-    - `graficos.js` (121 linhas): Gráficos de linha e dispersão em SVG e ajuste de arenas em canvas.
+    - `graficos.js` (129 linhas): Gráficos de linha e dispersão em SVG e ajuste de arenas em canvas.
   - **telas/**
     - **academia/**
-      - `index.js` (259 linhas): Tela Academia: desafios, exercícios e programação.
+      - `index.js` (261 linhas): Tela Academia: desafios, exercícios e programação.
     - **arduino/**
       - `index.js` (26 linhas): Tela do código SPIKE (Python) e lista de ligações e compras.
     - **assistente/**
       - `index.js` (180 linhas): Tela Assistente técnico.
     - **blocos/**
-      - `index.js` (367 linhas): Tela Programar: editor de blocos e teste.
+      - `arrastar.js` (103 linhas): Programação em blocos: arrastar e soltar (mouse e toque).
+      - `index.js` (276 linhas): Tela Programar: editor de blocos e teste.
     - **codigo/**
       - `index.js` (90 linhas): Tela Analisador de código.
     - **competicao/**
-      - `index.js` (212 linhas): Tela Competição: provas completas com pontuação.
+      - `index.js` (213 linhas): Tela Competição: provas completas com pontuação.
     - **desafios/**
-      - `index.js` (391 linhas): Tela Editor de desafios.
+      - `index.js` (313 linhas): Tela Editor de desafios.
+      - `modelo.js` (49 linhas): Editor de desafios: formato dos desafios, critérios e conversões (sem tela).
+      - `verificacao.js` (39 linhas): Editor de desafios: confere se o cenário e os critérios fazem sentido.
     - **desempenho/**
       - `index.js` (207 linhas): Tela Desempenho: estatísticas e importação de provas reais.
     - **diagnostico/**
@@ -119,8 +122,10 @@ Gerado por `node ferramentas/mapa.mjs`. Cada arquivo começa com um comentário 
     - **eletronica/**
       - `index.js` (130 linhas): Tela Eletrônica: esquema de ligações.
     - **montar/**
-      - `index.js` (471 linhas): Tela Montar: edição 2D do robô, peças e bico.
+      - `index.js` (374 linhas): Tela Montar: edição 2D do robô, peças e bico.
+      - `pecaSvg.js` (30 linhas): Montar: desenho (SVG) de cada tipo de peça na prancheta.
       - `vista3d.js` (181 linhas): Vista 3D do robô (WebGL).
+      - `vistaLado.js` (87 linhas): Montar: robô visto de lado chegando numa rampa, com os pontos do bico arrastáveis.
     - **pista/**
       - `index.js` (324 linhas): Tela Pista: editor de pista e simulação.
     - **replay/**
