@@ -3,9 +3,10 @@
 #v-arduino { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; }
 #codigo { margin: 0; padding: 12px; font: 12.5px/1.55 var(--f-mono); overflow: auto; tab-size: 2; flex: 1; min-height: 240px; }
 #codigo .com { color: var(--muted); }
-table { border-collapse: collapse; width: 100%; font-size: 13px; }
-td { border-top: 1px solid var(--line); padding: 4px 6px 4px 0; vertical-align: top; }
-td:last-child { font-family: var(--f-mono); text-align: right; font-variant-numeric: tabular-nums; }
+/* tabelas simples desta tela (portas do hub e lista de peças); as demais usam table.tab (componentes.css) */
+#ligacoes, #compras { border-collapse: collapse; width: 100%; font-size: 13px; }
+#ligacoes td, #compras td { border-top: 1px solid var(--line); padding: 4px 6px 4px 0; vertical-align: top; }
+#ligacoes td:last-child, #compras td:last-child { font-family: var(--f-mono); text-align: right; font-variant-numeric: tabular-nums; }
 ol.passos { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 
 #aviso { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--surface); padding: 8px 14px; border-radius: 8px; z-index: 60; width: max-content; max-width: calc(100% - 32px); }
@@ -15,6 +16,13 @@ ol.passos { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
   .so-estreito, .abas button[data-aba="pista"] { display: none; }
   main[data-aba="programar"], main[data-aba="pista"] { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 12px; }
   main[data-aba="programar"] #v-pista, main[data-aba="pista"] #v-programar { display: grid; }
+  /* "Ampliar mapa": só a pista, ocupando a largura toda */
+  main[data-aba][data-ampliada] { grid-template-columns: minmax(0, 1fr); }
+  main[data-aba][data-ampliada] #v-programar { display: none; }
+  main[data-ampliada] .placar { gap: 4px 28px; }
+  main[data-ampliada] .placar b { font-size: 24px; }
+  main[data-ampliada] .placar span, main[data-ampliada] .leituras { font-size: 14px; }
+  main[data-ampliada] .chip { width: 32px; height: 26px; font-size: 12px; }
 }
 @media (max-width: 1199px) {
   html, body, .app { height: auto; }

@@ -1,9 +1,9 @@
 /* ===== Tela Montar: edição 2D do robô, peças e bico. ===== */
-import { aplicarPerfil, bicoCunha, bicoEspelhar, bicoEsqui, cortarCanto, definirBico, formaBico, perfilBico } from '../../../dominio/robo/bico.js';
+import { bicoCunha, bicoEspelhar, bicoEsqui, cortarCanto, definirBico, formaBico } from '../../../dominio/robo/bico.js';
 import { CHASSIS } from '../../../dominio/robo/chassis.js';
 import { checklist } from '../../../dominio/robo/checklist.js';
-import { circulo, noRobo, ret } from '../../../dominio/robo/formas.js';
-import { analisar, apoios, cantosPeca, pontosBaixos } from '../../../dominio/robo/geometria.js';
+import { circulo, ret } from '../../../dominio/robo/formas.js';
+import { analisar, cantosPeca } from '../../../dominio/robo/geometria.js';
 import { MODELOS, TIPOS, mudarModelo, peca, zBase } from '../../../dominio/robo/pecas.js';
 import { novoId } from '../../../nucleo/ids.js';
 import { clonar, limitar } from '../../../nucleo/matematica.js';
@@ -12,7 +12,9 @@ import { aoMudar } from '../../app/navegacao.js';
 import { TELAS } from '../../app/telas.js';
 import { $, el } from '../../base/dom.js';
 import { br } from '../../base/formato.js';
+import { formaPeca } from './pecaSvg.js';
 import { criar3D } from './vista3d.js';
+import { criarVistaLado } from './vistaLado.js';
 
 const Montar = (() => {
   const svg = $('#prancheta');
@@ -33,40 +35,17 @@ const Montar = (() => {
     mudou();
   }
 
+  const lado = criarVistaLado({
+    R, selecionada: () => sel, angulo: () => angTeste, mudou,
+    registrar: antes => historico.push(antes),
+    redesenhar() { renderPrancheta(); lado.render(); renderChecagem(); if (vista3d) vista3d.atualizar(R()); },
+  });
+
   const arred = v => Math.round(v * 5) / 5;
   const extensao = () => {
     const pts = R().chassi.pontos.concat(...R().pecas.map(cantosPeca));
     return Math.max(14, Math.ceil(Math.max(...pts.map(p => Math.max(Math.abs(p[0]), Math.abs(p[1]))))) + 2);
   };
-
-  function formaPeca(p) {
-    const { w, l } = p;
-    const r = (x, y, lw, lh, cor, rx = 0.2) => `<rect x="${x}" y="${y}" width="${lw}" height="${lh}" rx="${rx}" fill="${cor}"/>`;
-    const t = (txt, tam = 1, y = 0) => `<text y="${y}" font-size="${tam}">${txt}</text>`;
-    switch (p.tipo) {
-      case 'roda': case 'esteira': {
-        let s = r(-w / 2, -l / 2, w, l, p.cor, p.tipo === 'roda' ? 0.6 : w / 2);
-        for (let y = -l / 2 + 1; y < l / 2 - 0.5; y += 1.1) s += r(-w / 2, y, w, 0.18, '#6b747c', 0);
-        return s;
-      }
-      case 'boba': return `<circle r="${w / 2}" fill="${p.cor}"/><circle r="${w / 5}" fill="#fff"/>`;
-      case 'linha': case 'cor': return r(-w / 2, -l / 2, w, l, p.cor);
-      case 'ultra': return r(-w / 2, -l / 2, w, l, p.cor) + (p.modelo === 'lego'
-        ? `<circle cx="${-w * 0.27}" cy="-0.15" r=".75" fill="#dfe5ea" stroke="#55606a" stroke-width=".2"/><circle cx="${w * 0.27}" cy="-0.15" r=".75" fill="#dfe5ea" stroke="#55606a" stroke-width=".2"/>`
-        : `<circle cx="0" cy="-0.1" r=".45" fill="#dfe5ea" stroke="#55606a" stroke-width=".15"/>`);
-      case 'garra': return `<g opacity=".6">` + r(-w * 0.3, l / 2 - 1.6, w * 0.6, 1.6, '#3a4147') + r(-w / 2, -l / 2, 0.9, l - 1.2, p.cor) + r(w / 2 - 0.9, -l / 2, 0.9, l - 1.2, p.cor) + r(-w / 2, -l / 2, w * 0.28, 0.8, p.cor) + r(w / 2 - w * 0.28, -l / 2, w * 0.28, 0.8, p.cor) + '</g>';
-      case 'alca': return `<g opacity=".8">${r(-w / 2, -l / 2, w, l, p.cor, 0.5)}</g>`;
-      case 'cil': return `<ellipse rx="${w / 2}" ry="${l / 2}" fill="${p.cor}"/>`;
-      case 'hub': return r(-w / 2, -l / 2, w, l, p.cor, 0.7) + r(-1.5, -1.5 - l * 0.12, 3, 3, '#2b3036', 0.3) + `<text y="${l * 0.3}" font-size="0.8" style="fill:#2b3036">SPIKE</text>`;
-      case 'tracer': {
-        let s = r(-w / 2, -l / 2, w, l, p.cor, 0.15);
-        for (let c = 0; c < 10; c++) s += `<circle cx="${(c / 9 - 0.5) * w * 0.9}" cy="0" r=".28" fill="#cfe0ff"/>`;
-        return s;
-      }
-      case 'bico': return `<polygon points="${-w / 2},${l / 2} ${-p.ponta / 2},${-l / 2} ${p.ponta / 2},${-l / 2} ${w / 2},${l / 2}" fill="${p.cor}" stroke="#15191d" stroke-width=".15" stroke-linejoin="round"/>`;
-      default: return r(-w / 2, -l / 2, w, l, p.cor);
-    }
-  }
 
   function rotulos() {
     const g = analisar(R()), m = {};
@@ -146,7 +125,7 @@ const Montar = (() => {
     } else { sel = null; vertSel = null; renderProps(); }
     if (arrasto) svg.setPointerCapture(e.pointerId);
     renderPrancheta();
-    renderLado();
+    lado.render();
   });
   svg.addEventListener('pointermove', e => {
     if (!arrasto) return;
@@ -352,84 +331,8 @@ const Montar = (() => {
     renderPrancheta();
     renderProps();
     renderChecagem();
-    renderLado();
+    lado.render();
     if (vista3d) vista3d.atualizar(R());
-  }
-
-  /* Robô visto de lado chegando numa rampa: mostra onde ele encosta. */
-  function renderLado() {
-    const sv = $('#lado');
-    if (!sv) return;
-    const r = R(), a = analisar(r), t = angTeste * Math.PI / 180, tg = Math.tan(t);
-    const apoio = a.rampaFrente.apoio;
-    const ys = r.chassi.pontos.map(q => q[1]).concat(...r.pecas.map(p => cantosPeca(p).map(q => q[1])));
-    const x0 = Math.min(...ys, ...apoios(r).map(q => q.y - q.r)) - 1.2, x1 = Math.max(...ys) + 1;
-    const pe = apoio ? apoio.y + apoio.r * Math.tan(t / 2) : x1;
-    const xf = x1 + 6, topo = Math.max(a.altura, (xf - pe) * tg, 5) + 0.8;
-    sv.setAttribute('viewBox', `${x0} ${-topo} ${xf - x0} ${topo + 1}`);
-    let s = `<polygon class="ramp" points="${pe},0 ${xf},0 ${xf},${-(xf - pe) * tg}"/><line class="ch" x1="${x0}" y1="0" x2="${xf}" y2="0"/>`;
-    const caixa = (ya, yb, za, zb, cl, rx = 0.15) => `<rect class="${cl}" x="${ya}" y="${-zb}" width="${Math.max(0.1, yb - ya)}" height="${Math.max(0.1, zb - za)}" rx="${rx}"/>`;
-    const cy = r.chassi.pontos.map(q => q[1]);
-    s += caixa(Math.min(...cy), Math.max(...cy), r.chassi.z, r.chassi.z + r.chassi.esp, 'pc', 0.1);
-    for (const p of r.pecas) {
-      const ey = cantosPeca(p).map(q => q[1]), ya = Math.min(...ey), yb = Math.max(...ey), z = zBase(r, p);
-      if (p.tipo === 'roda') s += `<circle class="rd" cx="${p.y}" cy="${-p.l / 2}" r="${p.l / 2}"/>`;
-      else if (p.tipo === 'boba') s += `<circle class="rd" cx="${p.y}" cy="${-Math.min(p.w, p.h) / 2}" r="${Math.min(p.w, p.h) / 2}"/>`;
-      else if (p.tipo === 'esteira') s += caixa(ya, yb, 0, p.h, 'rd', p.h / 2);
-      else if (p.tipo === 'bico') {
-        const per = perfilBico(p);
-        s += `<polygon class="bico" points="${per.map(([u, v]) => noRobo(p, 0, u)[1] + ',' + -(z + v)).join(' ')}"/>`;
-        if (p.id === sel) per.forEach(([u, v], i) => { s += `<circle class="alca" data-pt="${i}" cx="${noRobo(p, 0, u)[1]}" cy="${-(z + v)}" r="0.45"/>`; });
-      } else s += caixa(ya, yb, z, z + p.h, ['linha', 'cor', 'ultra', 'tracer'].includes(p.tipo) ? 'sensor' : 'pc');
-    }
-    if (apoio) for (const q of pontosBaixos(r)) if (q.z < (q.y - pe) * tg - 1e-9) s += `<circle class="bate" cx="${q.y}" cy="${-q.z}" r="0.45"/>`;
-    sv.innerHTML = s;
-    const lim = a.rampaFrente, tx = $('#lado-texto'), ok = lim.angulo >= angTeste;
-    tx.className = 'nota ' + (ok ? 'ok' : 'ruim');
-    tx.textContent = ok ? `Passa na rampa de ${angTeste}°. Aguenta até ${Math.min(lim.angulo, 44)}° na frente.`
-      : `Bate na rampa de ${angTeste}°: ${lim.peca}. Aguenta até ${lim.angulo}°. Aproxime a roda, suba a peça ou use um bico chanfrado.`;
-    const bico = r.pecas.find(q => q.id === sel && q.tipo === 'bico');
-    if (bico) tx.textContent += ' Arraste os pontos laranja para dar a forma ao bico.';
-  }
-
-  /* arrastar os pontos do bico na vista de lado */
-  let arrastoLado = null;
-  function iniciarLado() {
-    const sv = $('#lado');
-    const ponto = e => { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(sv.getScreenCTM().inverse()); return [q.x, -q.y]; };
-    sv.addEventListener('pointerdown', e => {
-      const p = R().pecas.find(q => q.id === sel);
-      if (!p || p.tipo !== 'bico') return;
-      let melhor = null, dist = 28;                       // o ponto mais perto do dedo (até 28 px)
-      sv.querySelectorAll('[data-pt]').forEach(h => {
-        const r = h.getBoundingClientRect(), d = Math.hypot(e.clientX - (r.x + r.width / 2), e.clientY - (r.y + r.height / 2));
-        if (d < dist) { dist = d; melhor = h; }
-      });
-      if (!melhor) return;
-      arrastoLado = { p, i: +melhor.dataset.pt, antes: JSON.stringify(R()), mexeu: false };
-      if (!p.perfil) p.perfil = perfilBico(p).map(q => q.slice());
-      sv.setPointerCapture(e.pointerId);
-    });
-    sv.addEventListener('pointermove', e => {
-      if (!arrastoLado) return;
-      const { p, i } = arrastoLado, [x, z] = ponto(e), c = Math.cos(p.rot * Math.PI / 180);
-      if (Math.abs(c) < 0.5) return;
-      const u = limitar(Math.round((x - p.y) / c * 10) / 10, -15, 15), v = limitar(Math.round((z - zBase(R(), p)) * 10) / 10, 0, 10);
-      const per = p.perfil.map(q => q.slice());
-      if (per[i][0] === u && per[i][1] === v) return;
-      per[i] = [u, v];
-      aplicarPerfil(p, per);
-      arrastoLado.mexeu = true;
-      renderPrancheta(); renderLado(); renderChecagem();
-      if (vista3d) vista3d.atualizar(R());
-    });
-    const soltar = () => {
-      if (!arrastoLado) return;
-      const a = arrastoLado; arrastoLado = null;
-      if (a.mexeu) { historico.push(a.antes); mudou(); }
-    };
-    sv.addEventListener('pointerup', soltar);
-    sv.addEventListener('pointercancel', soltar);
   }
 
   function iniciar() {
@@ -445,8 +348,8 @@ const Montar = (() => {
       $('#lista-chassis').append(b);
     }
     for (const k in TIPOS) $('#lista-pecas').append(el('button', { onclick: () => adicionar(k) }, TIPOS[k].nome));
-    iniciarLado();
-    $('#ang-teste').addEventListener('change', e => { angTeste = +e.target.value; renderLado(); });
+    lado.iniciar();
+    $('#ang-teste').addEventListener('change', e => { angTeste = +e.target.value; lado.render(); });
     $('#modo-forma').addEventListener('click', () => { modoForma = !modoForma; sel = null; vertSel = null; atualizaModo(); render(); });
     $('#desfazer-robo').addEventListener('click', desfazer);
     try { vista3d = criar3D($('#canvas3d')); } catch (e) { vista3d = null; }

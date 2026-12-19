@@ -15,11 +15,18 @@ function marcasEixo(min, max, n = 5) {
   return v;
 }
 
+/* em celular, desenha o gráfico na largura da tela em vez de encolher um desenho largo (os textos do eixo ficariam miúdos) */
+function larguraDoGrafico(larg) {
+  const tela = typeof document !== 'undefined' ? document.documentElement.clientWidth : 0;
+  return tela && tela < 700 ? Math.min(larg, Math.max(300, tela - 56)) : larg;
+}
+
 const casasEixo = v => v.length > 1 ? Math.max(0, Math.min(3, -Math.floor(Math.log10(Math.abs(v[1] - v[0]) || 1)))) : 0;
 
 export const Graf = {
   /* séries: [{nome, dados:[[x,y]...], cor?, passo?:bool}]. Devolve um bloco com o gráfico em SVG e a legenda. */
   linhas({ series, larg = 640, alt = 220, xTitulo = '', yTitulo = '', xMin, xMax, yMin, yMax, faixas = [], faixasX = [], marcas = [], cursor = null, rotulo = 'Gráfico', legenda = true }) {
+    larg = larguraDoGrafico(larg);
     const M = { l: 46, r: 12, t: yTitulo ? 22 : 10, b: xTitulo ? 36 : 24 };
     const todos = series.flatMap(s => s.dados);
     if (xMin === undefined) xMin = todos.length ? Math.min(...todos.map(p => p[0])) : 0;
@@ -66,6 +73,7 @@ export const Graf = {
 
   /* barras: itens [{rotulo, valor, cor?, tracejado?}] */
   barras({ itens, larg = 640, alt = 200, yTitulo = '', yMax, rotulo = 'Gráfico de barras', linhaRef = null }) {
+    larg = larguraDoGrafico(larg);
     const M = { l: 46, r: 8, t: yTitulo ? 22 : 10, b: 24 };
     if (yMax === undefined) yMax = Math.max(1, ...itens.map(i => i.valor)) * 1.08;
     const ty = marcasEixo(0, yMax, 4), cy = casasEixo(ty);

@@ -158,7 +158,7 @@ const Sensores = (() => {
     const botao = (rot, f, g, id) => { const b = el('button', { id, 'aria-label': rot }, rot); const liga = () => { pad.f = f; pad.g = g; }, desliga = () => { pad.f = 0; pad.g = 0; }; b.addEventListener('pointerdown', e => { e.preventDefault(); liga(); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, desliga)); return b; };
     const manual = el('div', { id: 'sn-manual', class: 'corpo-c', style: 'padding:0' },
       el('div', { class: 'linha-botoes' }, botao('▲', 1, 0, 'sn-f'), botao('◀', 0, -1, 'sn-e'), botao('▶', 0, 1, 'sn-d'), botao('▼', -1, 0, 'sn-t')),
-      campoL('Potência (%)', numero(st.pot, 10, 100, 5, v => { st.pot = v; }, 'sn-pot'), 'Teclado: setas ou W A S D.'),
+      el('div', { class: 'campos-l' }, campoL('Potência (%)', numero(st.pot, 10, 100, 5, v => { st.pot = v; }, 'sn-pot'), 'Teclado: setas ou W A S D.')),
       el('div', { class: 'linha-botoes' }, ...POSES.map(([k, rot, p]) => el('button', { id: 'sn-pose-' + k, onclick: () => posicionar(p.x, p.y, p.g) }, rot)), el('button', { id: 'sn-gira', onclick: () => posicionar(sim.x, sim.y, sim.th * 180 / Math.PI + 15) }, 'Girar 15°')));
     const ruido = el('input', { type: 'checkbox', id: 'sn-ruido' }); ruido.checked = st.ruido;
     ruido.addEventListener('change', () => { st.ruido = ruido.checked; if (sim) sim.ruido = st.ruido; });

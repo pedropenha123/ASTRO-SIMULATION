@@ -39,13 +39,13 @@ export function opcoes(lista, atual, aoMudar, id) {
 }
 
 export function tabela(cabecalhos, linhas, opc = {}) {
-  const t = el('table', { class: 'tab' });
+  const t = el('table', { class: 'tab' + (opc.empilha ? ' empilha' : '') });
   t.append(el('thead', null, el('tr', null, ...cabecalhos.map(c => el('th', { class: c.num ? 'num' : '' }, c.t || c)))));
   const corpo = el('tbody');
   linhas.forEach(l => {
     const tr = el('tr', l.id ? { 'data-id': l.id } : null);
     if (l.sel) tr.classList.add('sel');
-    l.c.forEach((cel, i) => tr.append(el('td', { class: cabecalhos[i] && cabecalhos[i].num ? 'num' : '' }, cel === null || cel === undefined ? '' : cel)));
+    l.c.forEach((cel, i) => tr.append(el('td', { class: cabecalhos[i] && cabecalhos[i].num ? 'num' : '', 'data-rot': opc.empilha && cabecalhos[i] ? (cabecalhos[i].t || cabecalhos[i]) : null }, cel === null || cel === undefined ? '' : cel)));
     if (opc.aoClicar && l.id) tr.addEventListener('click', () => opc.aoClicar(l.id));
     corpo.append(tr);
   });

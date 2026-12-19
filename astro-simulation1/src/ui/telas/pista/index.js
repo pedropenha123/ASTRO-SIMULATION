@@ -108,7 +108,7 @@ const Pista = (() => {
     if (!sim) return;
     const w = caixa.clientWidth - 20;
     if (w <= 0) return;
-    const estreito = window.innerWidth < 1000;
+    const estreito = window.matchMedia('(max-width: 1199px)').matches;   /* mesma largura em que o CSS empilha a pista (altura automática) */
     const h = estreito ? window.innerHeight * 0.65 : caixa.clientHeight - 20;
     const L = estado.pista.cols * LADRILHO, A = estado.pista.rows * LADRILHO;
     escala = Math.max(1, Math.min(w / L, Math.max(h, 200) / A));
@@ -135,7 +135,7 @@ const Pista = (() => {
     const mm = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
     const item = (rot, val) => el('div', null, el('span', null, rot + ' '), el('b', null, val));
     p.textContent = '';
-    p.append(item('tempo', mm(sim.t) + ' / 5:00'));
+    p.append(item('tempo', mm(sim.t) + ' / ' + mm(sim.regras.tempoMax)));
     if (sim.rota.ciclo) p.append(item('voltas', String(sim.voltas)));
     else p.append(item('pontos', sim.pontos + ' / ' + sim.pontosMax));
     p.append(item('falhas', String(sim.falhas)));
@@ -314,6 +314,13 @@ const Pista = (() => {
     fp.value = estado.fonteProg; mf.value = estado.fisica.modo;
     fp.addEventListener('change', () => { estado.fonteProg = fp.value; salvarLocal(); criar(); });
     mf.addEventListener('change', () => { estado.fisica.modo = mf.value; salvarLocal(); criar(); });
+    const amp = $('#ampliar');
+    amp.addEventListener('click', () => {
+      const ligado = $('main').toggleAttribute('data-ampliada');
+      amp.setAttribute('aria-pressed', String(ligado));
+      amp.textContent = ligado ? 'Reduzir mapa' : 'Ampliar mapa';
+      ajustar();
+    });
     new ResizeObserver(() => ajustar()).observe(caixa);
     criar();
   }

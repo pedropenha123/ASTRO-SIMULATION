@@ -40,7 +40,7 @@ const Competicao = (() => {
     ['reposicoes', 'Reposições permitidas', 0, 20, 1], ['penalReposicao', 'Desconto por reposição', 0, 100, 1], ['penalColisao', 'Desconto por colisão', 0, 100, 1],
     ['bonusTempo', 'Bônus por segundo restante', 0, 5, 0.1], ['vitimaViva', 'Vítima viva (pontos)', 0, 200, 1], ['vitimaMorta', 'Vítima morta (pontos)', 0, 200, 1],
   ];
-  const st = { prova: 'obr', ruido: true, vel: 4 };
+  const st = { prova: 'atual', ruido: true, vel: 4 };
   let sim = null, rodando = false, rapido = false, rodada = 0, resultados = [], anterior = 0, resto = 0, cv = null, cx = null, ultimaRodada = null;
   const DT = 0.005;
   const raiz = () => $('#v-competicao');
@@ -65,6 +65,7 @@ const Competicao = (() => {
     const R = raiz();
     R.textContent = '';
     const campos = el('div', { class: 'campos-l' });
+    if (!provas().some(([v]) => v === st.prova)) st.prova = 'atual'; /* prova que não existe mais (desafio apagado, pista própria removida) */
     const ps = opcoes(provas(), st.prova, v => escolher(v), 'comp-prova');
     const preset = opcoes([['padrao', 'Padrão do simulador'], ['resgate', 'Sala de resgate (exemplo)'], ['treino', 'Treino livre'], ['custom', 'Personalizado']],
       Object.keys(REGRAS_PRESETS).find(k => JSON.stringify(REGRAS_PRESETS[k]) === JSON.stringify(regras())) || 'custom',

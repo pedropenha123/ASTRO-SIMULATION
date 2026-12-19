@@ -5,12 +5,13 @@
 .mod-topo h2.titulo { font-size: 17px; text-transform: none; letter-spacing: 0; color: var(--ink); }
 .mod-topo p { margin: 0; color: var(--muted); font-size: 13px; max-width: 70ch; }
 .grade { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
+.grade > * { min-width: 0; }
 .grade.estreita { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
 .cartao { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
 .cartao > header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); }
 .cartao > header h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .cartao > header .dir { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.cartao > .corpo-c { padding: 12px; display: grid; gap: 10px; min-width: 0; }
+.cartao > .corpo-c { padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
 .cartao > .corpo-c.rolavel { overflow: auto; max-height: 420px; }
 .sub { display: flex; gap: 2px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
 .sub button { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; font-weight: 600; color: var(--muted); padding: 7px 12px; }
@@ -34,8 +35,8 @@ table.tab tr[data-id]:hover td { background: var(--surface-2); }
 .diag li { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: start; font-size: 13px; }
 .diag li small { grid-column: 2; color: var(--muted); font-size: 12px; }
 .diag li.clic { cursor: pointer; } .diag li.clic:hover { background: var(--surface-2); }
-.campos-l { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.campos-l label { display: grid; gap: 2px; font-size: 12px; color: var(--muted); min-width: 0; }
+.campos-l { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 8px; align-items: start; }
+.campos-l label { display: grid; gap: 2px; align-content: start; font-size: 12px; color: var(--muted); min-width: 0; }
 .campos-l input, .campos-l select, .campos-l textarea { width: 100%; color: var(--ink); }
 .campos-l .dica { font-size: 11.5px; color: var(--muted); }
 textarea.codigo { width: 100%; min-height: 280px; font: 13px/1.5 var(--f-mono); background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; resize: vertical; tab-size: 2; white-space: pre; overflow: auto; }
@@ -70,6 +71,14 @@ textarea.codigo { width: 100%; min-height: 280px; font: 13px/1.5 var(--f-mono); 
 .esq-el .sel { stroke: var(--accent); stroke-width: 2.6; }
 @media (max-width: 560px) { .cartao > .corpo-c.rolavel { max-height: 320px; } textarea.codigo { min-height: 220px; } }
 .decisao { font: 600 14px/1.4 var(--f-mono); padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); min-height: 2.6em; overflow-wrap: anywhere; }
+/* em telas estreitas, tabelas com "empilha" viram uma lista de cartões: cada célula mostra o nome da coluna */
+@media (max-width: 640px) {
+  table.tab.empilha, table.tab.empilha tbody, table.tab.empilha tr, table.tab.empilha td { display: block; width: 100%; }
+  table.tab.empilha thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.tab.empilha tr { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  table.tab.empilha td { border: 0; padding: 3px 8px; }
+  table.tab.empilha td[data-rot]::before { content: attr(data-rot); display: block; font: 600 10.5px/1.3 var(--f-body); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+}
 table.tab.compacta td, table.tab.compacta th { padding: 3px 8px; font-size: 12.5px; }
 .monitor-mini { margin: 0; font: 11.5px/1.45 var(--f-mono); color: var(--muted); min-height: 5em; max-height: 9em; overflow: auto; white-space: pre-wrap; background: var(--surface-2); border-radius: 6px; padding: 6px 8px; }
 .cartao h4 { margin: 4px 0 0; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }

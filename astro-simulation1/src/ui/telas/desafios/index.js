@@ -1,13 +1,11 @@
 /* ===== Tela Editor de desafios. ===== */
 import { PISTAS } from '../../../dominio/pista/pistas.js';
-import { avisosPista, tracarRota } from '../../../dominio/pista/rota.js';
 import { saneDesafios } from '../../../dominio/projeto.js';
 import { LADRILHO } from '../../../nucleo/constantes.js';
 import { novoId } from '../../../nucleo/ids.js';
 import { clonar } from '../../../nucleo/matematica.js';
 import { Registro } from '../../../servicos/analise/armazenamento.js';
 import { DESAFIOS, avaliarDesafio } from '../../../servicos/ensino/desafios.js';
-import { Sim } from '../../../simulacao/sim.js';
 import { baixar, nomeArquivo } from '../../app/arquivos.js';
 import { avisar, estado, programaAtual, salvarLocal } from '../../app/estado.js';
 import { abrirAba } from '../../app/navegacao.js';
@@ -16,14 +14,8 @@ import { pintarArena } from '../../base/arena.js';
 import { campoL, cartao, kpi, listaAvisos, numero, opcoes, selo, tabela, topoMod } from '../../base/componentes.js';
 import { $, el } from '../../base/dom.js';
 import { ajustarArena } from '../../base/graficos.js';
-
-const NIVEIS = { basico: 'básico', intermediario: 'intermediário', avancado: 'avançado' };
-
-const NIVEL_PRESET = {
-  basico: { ruido: false, fisica: 'basica', colisao: 'registrar' },
-  intermediario: { ruido: true, fisica: 'basica', colisao: 'falha' },
-  avancado: { ruido: true, fisica: 'realista', colisao: 'falha' },
-};
+import { NIVEIS, NIVEL_PRESET, criteriosDe, deModelo, garantirCenario, pronto, temLadrilhos, vazio } from './modelo.js';
+import { pontosMax, verificar } from './verificacao.js';
 
 const Desafios = (() => {
   const st = { sel: null, ferramenta: 'sel', obj: null, apagar: false, resultado: {}, base: 'vazia', modelo: 'curvas' };
@@ -31,78 +23,8 @@ const Desafios = (() => {
   const lista_ = () => estado.desafios || (estado.desafios = []);
   const atual = () => lista_().find(d => d.id === st.sel) || null;
   const guardar = () => salvarLocal();
-  const NIVEL_ID = { 'básico': 'basico', 'intermediário': 'intermediario', 'avançado': 'avancado' };
   const FERRAMENTAS = [['sel', 'Selecionar e mover'], ['obst', 'Obstáculo'], ['viva', 'Vítima viva'], ['morta', 'Vítima morta'], ['zona', 'Área de resgate'], ['partida', 'Partida'], ['apagar', 'Apagar']];
   let cv = null, cx = null, arrasto = null, previa = null;
-
-  /* ---------- conversões ---------- */
-  function criteriosDe(c) {
-    const k = c.criterios, L = [];
-    if (k.chegou) L.push(['chegou', 'Chegar ao fim da pista']);
-    if (k.resgatadas > 0) L.push(['resgatadas', 'Levar pelo menos ' + k.resgatadas + ' vítima(s) à área de resgate', k.resgatadas]);
-    if (k.pontos) L.push(['pontos', 'Fazer todos os pontos possíveis', 'max']);
-    if (k.semFalha) L.push(['semFalha', 'Sem falhas de progresso']);
-    if (k.semColisao) L.push(['semColisao', 'Sem colisões']);
-    if (k.tempo > 0) L.push(['tempo', 'Terminar em até ' + k.tempo + ' s', k.tempo]);
-    if (!L.length) L.push(['semErro', 'Programa sem erro de execução']);
-    return L;
-  }
-  /* o mesmo desafio no formato que a Academia e a Competição usam */
-  function pronto(c) {
-    return { id: c.id, titulo: c.nome, nivel: NIVEIS[c.nivel], pista: () => clonar(c.pista), tempoMax: c.tempoMax, propria: true, ruido: c.ruido, fisica: c.fisica,
-      regras: { nome: 'Desafio: ' + c.nome, tempoMax: c.tempoMax, vitimaViva: c.vitimaViva, vitimaMorta: c.vitimaMorta, bonusChegada: 0, colisao: c.colisao },
-      objetivo: c.objetivo || 'Desafio criado no editor.', criterios: criteriosDe(c), dica: 'Desafio criado por você: edite os critérios e o cenário no Editor de desafios.' };
-  }
-  function deModelo(d) {
-    const cr = { chegou: false, semFalha: false, semColisao: false, pontos: false, resgatadas: 0, tempo: 0 };
-    for (const [k, , alvo] of d.criterios) { if (k === 'resgatadas' || k === 'tempo') cr[k] = alvo; else if (k in cr) cr[k] = true; }
-    const r = d.regras || {};
-    const pista = d.pista();
-    if (!pista.cenario) pista.cenario = { partida: { x: 20, y: 45, graus: 90 }, paredes: false, obstaculos: [], vitimas: [], zona: null };
-    return { id: novoId(), nome: d.titulo.slice(0, 30), objetivo: d.objetivo, nivel: NIVEL_ID[d.nivel] || 'basico', pista, tempoMax: d.tempoMax, ruido: false, fisica: 'basica',
-      colisao: r.colisao || 'falha', vitimaViva: r.vitimaViva !== undefined ? r.vitimaViva : 30, vitimaMorta: r.vitimaMorta !== undefined ? r.vitimaMorta : 20, criterios: cr };
-  }
-  function vazio() {
-    return { id: novoId(), nome: 'Novo desafio', objetivo: '', nivel: 'basico', tempoMax: 120, ruido: false, fisica: 'basica', colisao: 'registrar', vitimaViva: 30, vitimaMorta: 20,
-      pista: { nome: 'Novo desafio', cols: 5, rows: 4, angulo: 20, celulas: {}, cenario: { partida: { x: 20, y: 60, graus: 90 }, paredes: true, obstaculos: [], vitimas: [], zona: null } },
-      criterios: { chegou: false, semFalha: false, semColisao: false, pontos: false, resgatadas: 0, tempo: 0 } };
-  }
-  const garantirCenario = c => { if (!c.pista.cenario) c.pista.cenario = { partida: { x: 20, y: 60, graus: 90 }, paredes: false, obstaculos: [], vitimas: [], zona: null }; return c.pista.cenario; };
-  const temLadrilhos = c => Object.keys(c.pista.celulas).length > 0;
-  const ladrilhoPartida = c => Object.values(c.pista.celulas).some(q => q.t === 'partida');
-
-  /* ---------- verificação do desafio ---------- */
-  function verificar(c) {
-    const V = [], add = (nivel, texto, dica) => V.push({ nivel, texto, dica: dica || '' }), cen = garantirCenario(c), p = c.pista;
-    const W = p.cols * LADRILHO, H = p.rows * LADRILHO;
-    if (temLadrilhos(c)) {
-      if (!ladrilhoPartida(c)) add('erro', 'A pista de ladrilhos não tem ladrilho de partida.', 'Abra a aba Pista, monte o percurso e use "Pista aberta" como base, ou escolha outra base.');
-      else { try { avisosPista(tracarRota(p)).forEach(t => add('aviso', t)); } catch (e) { /* ignora */ } }
-    } else {
-      if (cen.partida.x < 0 || cen.partida.x > W || cen.partida.y < 0 || cen.partida.y > H) add('erro', 'A partida está fora da arena.');
-      if (cen.obstaculos.some(o => cen.partida.x >= o.x && cen.partida.x <= o.x + o.w && cen.partida.y >= o.y && cen.partida.y <= o.y + o.h)) add('erro', 'A partida está dentro de um obstáculo.');
-    }
-    cen.vitimas.forEach((v, i) => {
-      if (v.x < 0 || v.x > W || v.y < 0 || v.y > H) add('erro', 'A vítima ' + (i + 1) + ' está fora da arena.');
-      else if (cen.obstaculos.some(o => v.x >= o.x - 2.5 && v.x <= o.x + o.w + 2.5 && v.y >= o.y - 2.5 && v.y <= o.y + o.h + 2.5)) add('aviso', 'A vítima ' + (i + 1) + ' está encostada em um obstáculo: o robô pode não alcançá-la.');
-      if (cen.zona && v.x >= cen.zona.x && v.x <= cen.zona.x + cen.zona.w && v.y >= cen.zona.y && v.y <= cen.zona.y + cen.zona.h) add('aviso', 'A vítima ' + (i + 1) + ' já começa dentro da área de resgate.');
-    });
-    const k = c.criterios;
-    if (k.chegou && !Object.values(p.celulas).some(q => q.t === 'chegada')) add('erro', 'O critério "chegar ao fim" precisa de um ladrilho de chegada na pista.');
-    if (k.resgatadas > 0 && !cen.zona) add('erro', 'O critério de resgate precisa de uma área de resgate.');
-    if (k.resgatadas > cen.vitimas.length) add('erro', 'O critério pede ' + k.resgatadas + ' vítima(s), mas o cenário tem ' + cen.vitimas.length + '.');
-    if (cen.vitimas.length && !cen.zona) add('aviso', 'Há vítimas, mas não há área de resgate.');
-    if (k.pontos && !pontosMax(c)) add('erro', 'O critério "todos os pontos" não faz sentido: este cenário não tem pontos possíveis.', 'Acrescente vítimas e área de resgate, ou ladrilhos de pontuação.');
-    if (k.tempo > c.tempoMax) add('aviso', 'O critério de tempo (' + k.tempo + ' s) passa do tempo máximo da prova (' + c.tempoMax + ' s).');
-    if (!criteriosAtivos(c)) add('info', 'Nenhum critério marcado: o desafio só exige que o programa rode sem erro.');
-    if (cen.vitimas.length > 0 && !temGarra()) add('aviso', 'O robô atual não tem garra (aba Montar): ele não consegue pegar as vítimas.');
-    return V;
-  }
-  const criteriosAtivos = c => { const k = c.criterios; return k.chegou || k.semFalha || k.semColisao || k.pontos || k.resgatadas > 0 || k.tempo > 0; };
-  const temGarra = () => estado.robo.pecas.some(p => p.tipo === 'garra');
-  function pontosMax(c) {
-    try { return new Sim(clonar(estado.robo), clonar(c.pista), { vars: [], funcs: [], main: [] }, { regras: pronto(c).regras }).pontosMax; } catch (e) { return 0; }
-  }
 
   /* ---------- arena interativa ---------- */
   const W = c => c.pista.cols * LADRILHO, H = c => c.pista.rows * LADRILHO;
@@ -230,7 +152,7 @@ const Desafios = (() => {
         campoL('Colisão com obstáculo', opcoes([['falha', 'Reprova (falha de progresso)'], ['registrar', 'Só registra e quica']], c.colisao, v => set('colisao', v), 'ds-colisao')),
         el('label', { class: 'marca-caixa' }, ruido, ' Ruído nos sensores'),
         campoL('Vítima viva (pontos)', numero(c.vitimaViva, 0, 200, 1, v => set('vitimaViva', v), 'ds-viva')), campoL('Vítima morta (pontos)', numero(c.vitimaMorta, 0, 200, 1, v => set('vitimaMorta', v), 'ds-morta'))),
-      campoL('Objetivo (aparece para quem faz o desafio)', obj)]);
+      el('div', { class: 'campos-l' }, campoL('Objetivo (aparece para quem faz o desafio)', obj))]);
   }
 
   function arenaCard(c) {

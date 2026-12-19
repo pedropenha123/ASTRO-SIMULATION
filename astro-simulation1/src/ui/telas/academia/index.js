@@ -76,7 +76,9 @@ const Academia = (() => {
     });
     const corpo = [
       el('p', null, d.objetivo),
-      el('div', { class: 'campos-l' }, campoL('Programa avaliado', fonte, 'Usa o mesmo programa das demais abas.'), campoL('Física', fis), el('label', { class: 'marca-caixa' }, ruido, ' Ruído nos sensores')),
+      el('div', { class: 'campos-l' }, campoL('Programa avaliado', fonte, 'Usa o mesmo programa das demais abas.'),
+        ...(d.propria ? [el('p', { class: 'nota', id: 'ac-des-fixos' }, 'Este desafio define a física (' + (d.fisica === 'realista' ? 'realista' : 'básica') + ') e o ruído nos sensores (' + (d.ruido ? 'ligado' : 'desligado') + '). Para mudar, use o Editor de desafios.')]
+          : [campoL('Física', fis), el('label', { class: 'marca-caixa' }, ruido, ' Ruído nos sensores')])),
       ...avisos.map(t => el('p', { class: 'nota ruim' }, t)),
       el('div', { class: 'linha-botoes' }, el('button', { class: 'principal', id: 'ac-des-rodar', onclick: rodarDesafio }, 'Avaliar no simulador'),
         el('button', { id: 'ac-des-replay', disabled: res ? null : 'disabled', onclick: () => TELAS.replay.abrirExecucao(res.rec.id) }, 'Abrir no Replay'),
@@ -200,7 +202,7 @@ const Academia = (() => {
     const nome = () => nomeArquivo() + (NO_CLAUDE ? '_programa.txt' : '_programa.py');
     c.append(el('div', { class: 'grade' },
       cartao('Editor de Python (SPIKE 3)', [
-        el('p', { class: 'nota ruim', id: 'ac-py-aviso' }, 'O Python do SPIKE roda no hub, não no navegador. Aqui o código é escrito, gerado a partir dos blocos, analisado e exportado. O simulador executa blocos e JavaScript; para ver o mesmo algoritmo no simulador, escreva-o em um deles.'),
+        el('p', { class: 'nota', id: 'ac-py-aviso' }, selo('limite', 'aviso'), ' O Python do SPIKE roda no hub, não no navegador. Aqui o código é escrito, gerado a partir dos blocos, analisado e exportado. O simulador executa blocos e JavaScript; para ver o mesmo algoritmo no simulador, escreva-o em um deles.'),
         el('div', { class: 'linha-botoes' },
           el('button', { id: 'ac-py-gerar', onclick: () => { st.desfazerPY = ac().py; ac().py = gerarSpike(estado.robo, estado.programa); salvarLocal(); render(); avisar('Código gerado a partir dos blocos e do robô atual.'); } }, 'Gerar a partir dos blocos'),
           el('button', { id: 'ac-py-desfazer', disabled: st.desfazerPY === null ? 'disabled' : null, onclick: () => { ac().py = st.desfazerPY; st.desfazerPY = null; salvarLocal(); render(); } }, 'Desfazer troca'),
@@ -219,7 +221,7 @@ const Academia = (() => {
     const tab = tabela(['Algoritmo', 'Sensores', 'O que faz', 'Carregar'], ALGORITMOS.map(a => ({ c: [el('b', null, a.nome), a.sensores, a.texto,
       el('div', { class: 'linha-botoes' },
         a.blocos ? el('button', { id: 'ac-bl-' + a.id, onclick: () => { TELAS.blocos.carregarExemplo(a.blocos); estado.fonteProg = 'blocos'; salvarLocal(); render(); } }, 'Em blocos') : null,
-        a.js ? el('button', { id: 'ac-js-' + a.id, onclick: () => { const m = MODELOS_JS.find(q => q.id === a.js); st.desfazerJS = ac().js; ac().js = codigoDoModelo(m, estado.robo); st.modeloJS = m.id; if (m.pista) st.pistaTeste = m.pista; salvarLocal(); st.guia = 'js'; render(); } }, 'Em JavaScript') : null)] })));
+        a.js ? el('button', { id: 'ac-js-' + a.id, onclick: () => { const m = MODELOS_JS.find(q => q.id === a.js); st.desfazerJS = ac().js; ac().js = codigoDoModelo(m, estado.robo); st.modeloJS = m.id; if (m.pista) st.pistaTeste = m.pista; salvarLocal(); st.guia = 'js'; render(); } }, 'Em JavaScript') : null)] })), { empilha: true });
     c.append(el('div', { class: 'grade' },
       cartao('Programa em blocos atual', [
         el('div', { class: 'kpis' }, kpi('Blocos', String(n)), kpi('Funções', String((estado.programa.funcs || []).length)), kpi('Variáveis', String((estado.programa.vars || []).length)), kpi('Usado pelas outras abas', estado.fonteProg === 'blocos' ? 'sim' : 'não')),
