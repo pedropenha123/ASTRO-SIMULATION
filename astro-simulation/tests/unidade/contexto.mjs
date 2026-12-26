@@ -1,0 +1,88 @@
+// Contexto dos testes: importa os módulos do simulador direto de src/ (sem DOM) e expõe o que os testes usam.
+import { CHASSIS } from '../../src/dominio/robo/chassis.js';
+import { PISTAS } from '../../src/dominio/pista/pistas.js';
+import { LADRILHOS } from '../../src/dominio/pista/ladrilhos.js';
+import { tracarRota, avisosPista } from '../../src/dominio/pista/rota.js';
+import { EXEMPLOS, exemplo } from '../../src/dominio/programa/exemplos.js';
+import { analisar } from '../../src/dominio/robo/geometria.js';
+import { mapaPortas } from '../../src/dominio/robo/portas.js';
+import { sanear } from '../../src/dominio/projeto.js';
+import { clonar, mulberry32 } from '../../src/nucleo/matematica.js';
+import { FISICA_PADRAO } from '../../src/dominio/configuracao/fisica.js';
+import { REGRAS_PRESETS, normalizarRegras, totalDasRodadas } from '../../src/dominio/configuracao/regras.js';
+import { REGULAMENTO, conferir, resumoConferencia } from '../../src/dominio/configuracao/regulamento.js';
+import { quebraPontos } from '../../src/servicos/analise/problemas.js';
+import { peca } from '../../src/dominio/robo/pecas.js';
+import { compilarJS } from '../../src/simulacao/programa-js.js';
+import { Sim } from '../../src/simulacao/sim.js';
+import { Registro } from '../../src/servicos/analise/armazenamento.js';
+import { assinarPrograma, criarRegistro, metricasDe } from '../../src/servicos/analise/registro.js';
+import { compararExecucoes, comparacaoParaCSV } from '../../src/servicos/analise/comparacao.js';
+import { relatorioDesempenhoPDF } from '../../src/servicos/relatorio/desempenho-pdf.js';
+import { relatorioComparacaoPDF } from '../../src/servicos/relatorio/comparacao-pdf.js';
+import { PDF, larguraTexto } from '../../src/servicos/relatorio/pdf.js';
+import { criarInterpolador, criarReproducao, temTraco } from '../../src/servicos/analise/reproducao.js';
+import { problemasDe } from '../../src/servicos/analise/problemas.js';
+import { ARENA_ENSAIO, Diag } from '../../src/servicos/analise/ensaios.js';
+import { gerarSpike, listaPecas, tabelaLigacoes } from '../../src/servicos/spike/gerador.js';
+import { gerarMolde, gerarSTL } from '../../src/servicos/fabricacao/modelo3d.js';
+import { coerenciaCodigo, dispositivosDoHub, verificarEletrica } from '../../src/servicos/eletronica/verificacao.js';
+import { Codigo } from '../../src/servicos/codigo/index.js';
+import { MODELOS_JS, codigoDoModelo, modeloOBRJS } from '../../src/servicos/ensino/modelos-js.js';
+import { DESAFIOS, PISTA_DESVIO, avaliarDesafio } from '../../src/servicos/ensino/desafios.js';
+import { EXERCICIOS, executarTestes } from '../../src/servicos/ensino/exercicios.js';
+import { Assistente } from '../../src/servicos/assistente/assistente.js';
+
+import { novoPin, normalizarPin, pinValido, formatarPin } from '../../src/dominio/sala/pin.js';
+import { normalizarDesafio } from '../../src/dominio/sala/desafio.js';
+import { ITENS_VISTORIA } from '../../src/dominio/sala/vistoria-itens.js';
+import { vistoriar, resumoFaltas, resumoDoTeste, assinaturaDoPrograma, assinaturaDoRobo } from '../../src/servicos/sala/vistoria.js';
+import { montarEntrega, lerEntrega, seloDe, projetoDaEntrega, dossieDaEntrega } from '../../src/servicos/sala/entrega.js';
+import { gerarCodigo, lerCodigo } from '../../src/servicos/sala/codigo.js';
+import { deslocamentoDoRelogio, restanteMs, formatarRestante } from '../../src/servicos/sala/relogio.js';
+import { criarTransporteOnline, REGRAS_DB, erroDoBanco, ErroSala } from '../../src/servicos/sala/transporte-online.js';
+import { criarTransporteArquivo } from '../../src/servicos/sala/transporte-arquivo.js';
+import { SalaProfessor } from '../../src/servicos/sala/professor.js';
+import { SalaAluno } from '../../src/servicos/sala/aluno.js';
+
+export const run = function (chassi, pista, ex, opts = {}) {
+  const robo = CHASSIS[chassi].fazer();
+  const sim = new Sim(robo, clonar(PISTAS[pista]), exemplo(ex, robo));
+  sim.ruido = !!opts.ruido;
+  const dt = 0.005; let n = 0;
+  while (!sim.fim && !sim.falha && sim.t < (opts.max || 120)) {
+    sim.step(dt); n++;
+    if (opts.trace && n % 200 === 0) console.log(sim.t.toFixed(1), 'x', sim.x.toFixed(1), 'y', sim.y.toFixed(1), 'th', (sim.th * 180 / Math.PI).toFixed(0), 'idx', sim.idx, sim.rota.passos[sim.idx].t);
+    if (opts.voltas && sim.voltas >= opts.voltas) break;
+  }
+  const p = sim.rota.passos[sim.idx] || {};
+  return chassi.padEnd(9) + pista.padEnd(7) + ex.padEnd(8) + (opts.ruido ? 'ruido ' : '') + ' fim=' + sim.fim + ' falha=' + sim.falha + ' t=' + sim.t.toFixed(1) +
+    ' pts=' + sim.pontos + '/' + sim.pontosMax + ' voltas=' + sim.voltas + ' idx=' + sim.idx + '/' + sim.rota.passos.length + ' ' + p.t + '(' + p.c + ',' + p.r + ')';
+};
+export const rodar = (robo, pista, prog, opc = {}, maxT = 120) => { const s = new Sim(robo, pista, prog, opc); while (!s.fim && !s.falha && s.t < maxT) s.step(0.005); return s; };
+export const rota = k => tracarRota(PISTAS[k]);
+export const Academia = { MODELOS_JS, DESAFIOS, EXERCICIOS, avaliarDesafio, executarTestes, modeloOBRJS, codigoDoModelo, PISTA_DESVIO };
+export const core = { gerarSpike, CHASSIS, exemplo, EXEMPLOS, gerarSTL, gerarMolde, sanear, PISTAS, listaPecas, tabelaLigacoes, avisosPista, tracarRota };
+export { peca, clonar, mulberry32, compilarJS, FISICA_PADRAO, Sim, Registro, Diag, criarRegistro, problemasDe, metricasDe, ARENA_ENSAIO, Codigo, verificarEletrica, coerenciaCodigo, dispositivosDoHub, analisar, mapaPortas, Assistente };
+export { REGRAS_PRESETS, normalizarRegras, totalDasRodadas, REGULAMENTO, conferir, resumoConferencia, quebraPontos };
+export { LADRILHOS };
+export { verificarPython } from '../../src/simulacao/python/index.js';
+export { analisarSintaxe } from '../../src/simulacao/python/sintaxe.js';
+export { PDF, larguraTexto, relatorioComparacaoPDF, relatorioDesempenhoPDF, assinarPrograma, compararExecucoes, comparacaoParaCSV, criarInterpolador, criarReproducao, temTraco };
+import { lerMalha, formatoDe } from '../../src/servicos/importacao/formato.js';
+import { orientar, sugerir, extensoes } from '../../src/servicos/importacao/orientacao.js';
+import { rasterizar, montarPista, converterPista, classificarCor } from '../../src/servicos/importacao/pista-de-malha.js';
+import { corMalha, alturaMalha, relevoMalha, distLinhaMalha, lerMalhaPista } from '../../src/dominio/pista/malha.js';
+import { corEm, distLinha, relevoEm } from '../../src/dominio/pista/consulta.js';
+import { comprimirRLE, descomprimirRLE, paraBase64, deBase64 } from '../../src/nucleo/bytes.js';
+import { COMPETICOES, competicao, arenaVazia } from '../../src/dominio/competicoes/catalogo.js';
+import { conferirRobo, regrasComTempo, arenaDaCompeticao } from '../../src/servicos/competicoes/conferencia.js';
+import { converterRobo, aplicarCorpo } from '../../src/servicos/importacao/robo-de-malha.js';
+import { simplificarMalha } from '../../src/servicos/importacao/simplificar.js';
+import { empacotarCorpo, lerCorpo, saneCorpo } from '../../src/dominio/robo/corpo.js';
+import { girar, segmentar, escalaDe, contornoDaFoto } from '../../src/servicos/importacao/foto-contorno.js';
+import { construirPorFotos } from '../../src/servicos/importacao/duas-vistas.js';
+import { anexar, recuperar, levePista, leveRobo, hidratarPista, semCorpo } from '../../src/servicos/analise/anexos.js';
+export const importacao = { lerMalha, formatoDe, orientar, sugerir, extensoes, rasterizar, montarPista, converterPista, classificarCor, corMalha, alturaMalha, relevoMalha, distLinhaMalha, lerMalhaPista, corEm, distLinha, relevoEm, comprimirRLE, descomprimirRLE, paraBase64, deBase64, converterRobo, aplicarCorpo, simplificarMalha, empacotarCorpo, lerCorpo, saneCorpo, girar, segmentar, escalaDe, contornoDaFoto, construirPorFotos, anexar, recuperar, levePista, leveRobo, hidratarPista, semCorpo };
+export const sala = { novoPin, normalizarPin, pinValido, formatarPin, normalizarDesafio, ITENS_VISTORIA, vistoriar, resumoFaltas, resumoDoTeste, assinaturaDoPrograma, assinaturaDoRobo, montarEntrega, lerEntrega, seloDe, projetoDaEntrega, dossieDaEntrega, gerarCodigo, lerCodigo, deslocamentoDoRelogio, restanteMs, formatarRestante, criarTransporteOnline, criarTransporteArquivo, REGRAS_DB, erroDoBanco, ErroSala, SalaProfessor, SalaAluno };
+export const competicoes = { COMPETICOES, competicao, arenaVazia, conferirRobo, regrasComTempo, arenaDaCompeticao };

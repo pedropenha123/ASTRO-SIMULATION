@@ -1,0 +1,49 @@
+/* ===== Sala de aula: faixa do desafio, código da sala, vistoria e aviso na tela. ===== */
+.faixa-sala { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 12px; margin-bottom: 10px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; }
+.faixa-sala[hidden] { display: none; }
+.faixa-sala.urgente { border-left-color: var(--bad); }
+.faixa-sala.encerrada { border-left-color: var(--muted); }
+.faixa-sala .fx-sala { font: 600 11px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.faixa-sala .fx-titulo { font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
+.faixa-sala .fx-tempo { font: 700 20px/1 var(--f-mono); font-variant-numeric: tabular-nums; }
+.faixa-sala.urgente .fx-tempo { color: var(--bad); }
+.faixa-sala .fx-texto { color: var(--muted); font-size: 13px; }
+.faixa-sala .fx-botoes { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+.papel { margin: 4px 0; }
+.papel button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.pin-bloco { display: grid; gap: 2px; justify-items: start; }
+.pin-grande { font: 700 clamp(34px, 8vw, 56px)/1.05 var(--f-mono); letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.sa-descricao { margin: 0; white-space: pre-wrap; max-width: 70ch; }
+.vist-blocos { display: grid; gap: 10px; }
+.vist-grupo h4 { margin: 0 0 4px; }
+.vist-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.vist-item { border: 1px solid var(--line); border-left-width: 4px; border-radius: 6px; padding: 7px 9px; display: grid; gap: 3px; background: var(--surface-2); min-width: 0; }
+.vist-item.ok { border-left-color: var(--ok); }
+.vist-item.falta { border-left-color: var(--bad); }
+.vist-item.na { border-left-color: var(--line); }
+.vist-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+.vist-rotulo { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.vist-item small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.vist-ref { font-style: italic; }
+.vist-decl { font-size: 12.5px; }
+.dialogo-fundo { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(10, 14, 18, .55); }
+.dialogo { width: min(560px, 100%); max-height: 88vh; overflow: auto; display: grid; gap: 10px; padding: 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-top: 5px solid var(--bad); border-radius: 8px; box-shadow: 0 10px 40px rgba(0, 0, 0, .35); }
+.dialogo h3 { margin: 0; font-size: 18px; }
+.dialogo p { margin: 0; }
+.av-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 40vh; overflow: auto; }
+.av-lista li { border: 1px solid var(--line); border-left: 4px solid var(--bad); border-radius: 6px; padding: 6px 9px; display: grid; gap: 2px; }
+.av-lista li.recomendado { border-left-color: var(--warn); }
+.av-lista small { color: var(--muted); font-size: 12px; }
+
+/* Campos dos formulários da sala: rótulo em cima, campo na largura toda, arquivo e caixas de texto no padrão do resto do programa. */
+#sala-painel .corpo-c label:not(.marca-caixa) { display: grid; gap: 3px; align-content: start; font-size: 12px; color: var(--muted); min-width: 0; }
+#sala-painel .corpo-c label > input:not([type="checkbox"]), #sala-painel .corpo-c label > select, #sala-painel .corpo-c label > textarea, #sala-painel .corpo-c > select, #sala-painel .corpo-c > textarea { width: 100%; min-width: 0; color: var(--ink); font-size: 14px; }
+#sala-painel .corpo-c textarea { min-height: 76px; resize: vertical; line-height: 1.4; }
+#sala-painel .corpo-c textarea[readonly] { background: var(--surface-2); font: 12px/1.4 var(--f-mono); overflow-wrap: anywhere; }
+#sala-painel .corpo-c input[type="file"] { width: 100%; min-width: 0; padding: 4px; min-height: 0; font-size: 12.5px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+#sala-painel input[type="file"]::file-selector-button { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px; padding: 4px 10px; margin-right: 8px; cursor: pointer; }
+#sala-painel input[type="file"]::file-selector-button:hover { border-color: var(--muted); }
+#sala-painel .dica { font-size: 11.5px; color: var(--muted); }
+#sala-painel input:disabled, #sala-painel select:disabled { opacity: .6; cursor: not-allowed; }
+.faixa-sala .fx-vist { display: inline-flex; }
+#sala-painel .corpo-c > p { margin: 0; }
