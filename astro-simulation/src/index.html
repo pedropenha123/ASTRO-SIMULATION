@@ -1,0 +1,136 @@
+<div class="app">
+  <claude-header class="topo">
+    <div class="marca">
+      <img class="logo-equipe" src="{{LOGO}}" width="44" height="44" alt="Logo da {{EQUIPE}}">
+      <div class="marca-nome">
+        <h1>{{PROGRAMA}}</h1>
+        <span class="equipe">{{EQUIPE}}</span>
+      </div>
+      <span class="selo-sim" title="Todos os resultados vêm do simulador, exceto os importados como reais">simulação</span>
+    </div>
+    <div class="acoes">
+      <button id="abrir">Abrir projeto</button>
+      <button id="salvar">Salvar projeto</button>
+      <input type="file" id="arquivo" accept=".json,application/json" hidden>
+    </div>
+  </claude-header>
+  <div class="faixa-sala" id="faixa-sala" role="region" aria-label="Desafio da sala" hidden></div>
+  <div class="corpo">
+    <nav class="abas menu" id="menu" role="tablist" aria-label="Módulos"></nav>
+  <main id="principal" data-aba="montar">
+    <section class="vista" id="v-montar" aria-label="Montar o robô">
+      <aside class="painel rolar">
+        <div class="secao"><h2>Chassis prontos</h2><div class="chassis" id="lista-chassis"></div></div>
+        <div class="secao"><h2>Adicionar peça</h2><div class="pecas" id="lista-pecas"></div></div>
+      </aside>
+      <div class="painel bancada">
+        <div class="barra">
+          <button id="modo-forma" aria-pressed="false">Editar formato do chassi</button>
+          <label class="marca-caixa"><input type="checkbox" id="espelhar" checked> Espelhar os lados</label>
+          <button id="desfazer-robo">Desfazer</button>
+          <span class="medidas" id="medidas"></span>
+        </div>
+        <svg id="prancheta" role="img" aria-label="Robô visto de cima. A frente fica para cima."></svg>
+      </div>
+      <aside class="painel rolar">
+        <div class="tres-d"><canvas id="canvas3d" aria-label="Modelo 3D do robô"></canvas><p class="nota">Arraste para girar</p></div>
+        <div class="corpo-opc" id="corpo-opc" hidden><label><input type="checkbox" id="corpo-ver" checked> Mostrar o corpo importado</label><button type="button" id="corpo-tirar">Tirar o corpo importado</button></div>
+        <div class="secao" id="props"></div>
+        <div class="secao" id="lado-caixa">
+          <h2>Vista de lado</h2>
+          <svg id="lado" role="img" aria-label="Robô visto de lado chegando numa rampa"></svg>
+          <label class="rotulo-linha">Rampa de teste <select id="ang-teste" aria-label="Ângulo da rampa de teste"><option value="10">10°</option><option value="15">15°</option><option value="20">20°</option><option value="25" selected>25°</option><option value="30">30°</option></select></label>
+          <p class="nota" id="lado-texto"></p>
+        </div>
+        <div class="secao"><h2>Vistoria OBR</h2><ul class="checagem" id="checagem"></ul></div>
+      </aside>
+    </section>
+
+    <section class="vista" id="v-programar" aria-label="Programação em blocos">
+      <div class="painel" style="display:flex;flex-direction:column">
+        <div class="barra">
+          <select id="exemplos" aria-label="Exemplos para estudar"></select>
+          <button id="desfazer-prog">Desfazer</button>
+          <button id="limpar-prog">Programa vazio</button>
+        </div>
+        <div class="avisos" id="avisos" hidden></div>
+      </div>
+      <div class="painel editor">
+        <div id="paleta" aria-label="Blocos disponíveis"></div>
+        <div id="area" aria-label="Seu programa"></div>
+      </div>
+    </section>
+
+    <section class="vista" id="v-pista" aria-label="Pista de teste">
+      <div class="painel pista-painel">
+        <div class="barra">
+          <button class="principal" id="rodar">▶ Rodar</button>
+          <button id="reiniciar">Reiniciar</button>
+          <select id="velocidade" aria-label="Velocidade da simulação">
+            <option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+          </select>
+          <select id="sel-pista" aria-label="Pista"></select>
+          <select id="fonte-prog" aria-label="Programa usado na pista"><option value="blocos">Programa: blocos</option><option value="js">Programa: JavaScript</option><option value="py">Programa: Python</option></select>
+          <select id="modo-fisica" aria-label="Modo de física"><option value="basica">Física básica</option><option value="realista">Física realista</option></select>
+          <button id="editar-pista" aria-pressed="false">Editar pista</button>
+          <button id="gira-e" title="Girar o robô para a esquerda" aria-label="Girar o robô para a esquerda">↺</button>
+          <button id="gira-d" title="Girar o robô para a direita" aria-label="Girar o robô para a direita">↻</button>
+          <button id="ampliar" class="so-largo" aria-pressed="false" title="Esconde o editor de blocos e mostra só a pista, em tamanho grande">Ampliar mapa</button>
+          <label class="marca-caixa"><input type="checkbox" id="ruido"> Ruído nos sensores</label>
+        </div>
+        <div class="ladrilhos" id="ladrilhos" hidden></div>
+        <div class="arena-caixa" id="arena-caixa">
+          <canvas id="arena" aria-label="Arena vista de cima"></canvas>
+          <div class="cartaz" id="cartaz" hidden></div>
+        </div>
+        <div class="placar" id="placar"></div>
+        <div class="leituras" id="leituras"></div>
+        <pre id="monitor" aria-label="Monitor do robô"></pre>
+      </div>
+    </section>
+
+    <section class="vista" id="v-arduino" aria-label="Código para o SPIKE Prime">
+      <div class="painel" style="display:flex;flex-direction:column">
+        <div class="barra">
+          <button class="principal" id="copiar">Copiar código</button>
+          <button id="baixar-ino">Baixar código</button>
+          <span class="nota" id="placa-nome"></span>
+        </div>
+        <pre id="codigo"></pre>
+      </div>
+      <aside class="painel rolar">
+        <div class="secao"><h2>Antes de ir para a pista</h2>
+          <ol class="passos">
+            <li>Ligue motores e sensores nas portas da tabela abaixo.</li>
+            <li>No app SPIKE 3, abra um projeto de Python e cole o código.</li>
+            <li>Se um motor girar ao contrário, troque <code>SENTIDO_E</code> ou <code>SENTIDO_D</code>.</li>
+            <li>Teste <code>andar_cm(1, 20)</code> e <code>virar(1, 90)</code>. Ajuste <code>DIAMETRO_CM</code> e <code>ANTECIPA</code>.</li>
+            <li>Sensores LEGO: leia o refletido no branco e no preto e ajuste <code>CAL_BRANCO</code> e <code>CAL_PRETO</code>.</li>
+            <li>Sensores MATRIX: são I²C e o hub não lê I²C direto. O código espera um adaptador que mande os valores, como na tabela.</li>
+          </ol>
+        </div>
+        <div class="secao"><h2>Portas do hub</h2><table id="ligacoes"></table></div>
+        <div class="secao"><h2>Lista de peças</h2><table id="compras"></table></div>
+        <div class="secao"><h2>Fabricar o chassi</h2>
+          <div class="linha-botoes"><button id="baixar-stl">Modelo 3D (STL)</button><button id="baixar-molde">Molde em escala real (SVG)</button></div>
+          <p class="nota">O STL (chassi e bicos) vai para a impressora 3D. O molde serve para cortar MDF ou acrílico; imprima em 100%.</p>
+        </div>
+      </aside>
+    </section>
+    <section class="vista mod" id="v-competicao" aria-label="competicao"></section>
+    <section class="vista mod" id="v-replay" aria-label="replay"></section>
+    <section class="vista mod" id="v-desafios" aria-label="desafios"></section>
+    <section class="vista mod" id="v-sala" aria-label="sala"></section>
+    <section class="vista mod" id="v-importar" aria-label="importar do scanner"></section>
+    <section class="vista mod" id="v-competicoes" aria-label="outras competições"></section>
+    <section class="vista mod" id="v-sensores" aria-label="sensores"></section>
+    <section class="vista mod" id="v-eletronica" aria-label="eletronica"></section>
+    <section class="vista mod" id="v-academia" aria-label="academia"></section>
+    <section class="vista mod" id="v-codigo" aria-label="codigo"></section>
+    <section class="vista mod" id="v-diagnostico" aria-label="diagnostico"></section>
+    <section class="vista mod" id="v-desempenho" aria-label="desempenho"></section>
+    <section class="vista mod" id="v-assistente" aria-label="assistente"></section>
+  </main>
+  </div>
+  <div id="aviso" role="status" hidden></div>
+</div>
