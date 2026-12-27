@@ -54,5 +54,5 @@ export function painelRoboFotos() {
         campoL('Largura real (cm), se quiser conferir', numero(0, 0, LADO_MAX_ROBO_CM, 0.1, v => { largura = v; }), 'Opcional. O programa avisa se as fotos não combinam.'),
         campoL('Sensibilidade do fundo', faixa, 'Se o robô sair cortado ou sobrar fundo na silhueta, mexa aqui.')),
       el('div', { class: 'linha-botoes' }, botao), msg, previas, medidas, vista.no]),
-    cartao('3. Colocar no robô', [blocoUsarNoRobo(() => { if (!resultado) throw new Error('Calcule o contorno antes.'); return { v: resultado.v, i: resultado.i, c: resultado.c, avisos: resultado.avisos }; }, 'Carrinho por fotos')]));
+    cartao('3. Colocar no robô', [blocoUsarNoRobo(() => { if (!resultado) throw new Error('Calcule o contorno antes.'); return { v: resultado.v, i: resultado.i, c: resultado.c, avisos: resultado.avisos }; }, 'Carrinho por fotos', { rodas: false })]));
 }

@@ -12,10 +12,10 @@ A platform to build, program, simulate and analyze robots for the Brazilian Robo
 
 | Group | Module | What it does |
 |---|---|---|
-| Project | **Montar** (Build) | Edits the robot in 2D and 3D: ready-made chassis, chassis shape, parts, chamfered noses with an editable side profile, a side view with a test ramp, and a check against the build rules. |
+| Project | **Montar** (Build) | Edits the robot in 2D and 3D: ready-made chassis, chassis shape, parts, chamfered noses with an editable side profile, a side view with a test ramp, a check against the build rules, and a weight box (the sum of the weights you enter per part and the weight measured on a scale). |
 | | **Programar e testar** (Program and test) | Drag-and-drop block programming, with examples, undo, and warnings when the program asks for a sensor the robot does not have. |
 | | **Pista** (Track) | 2D simulator with tiles, ramps, speed bumps, obstacles, gaps and green markers, plus a track editor. |
-| | **Importar do scanner** (Import from scanner) | Brings a 3D car or track into the project. The car comes from a scanner file (STL, OBJ, PLY or GLB) or from two photos (top and side); the track comes from a 3D file with relief. It shows the measurements and warnings before applying. An imported track works in the simulator with its relief and, if the file has color, with its line and markers. |
+| | **Importar do scanner** (Import from scanner) | Brings a 3D car or track into the project. The car comes from a scanner file (STL, OBJ, PLY or GLB) or from two photos (top and side); the track comes from a 3D file with relief. It shows the measurements and warnings before applying. An imported track works in the simulator with its relief and, if the file has color, with its line and markers. For a car from a file, the program looks for the wheels (and the support ball) in the side silhouette and offers a button to place them in Build. |
 | | **Código SPIKE** (SPIKE code) | Generates the Python program for the SPIKE 3 app, the port table, the parts list, the 3D model (STL) and the chassis template (SVG). |
 | Simulation | **Competição** (Competition) | A full run with a timer, scoring, penalties and several rounds, with configurable rules, an "OBR 2026" preset and a table that checks each rule against the manual. |
 | | **Replay** | Plays back a recorded run: position, motors, sensors, running block and events. It can also put two runs side by side on the same clock, with the trajectories overlaid, the point where they separate and what changed between them (robot, program, physics, rules). |
@@ -35,6 +35,15 @@ A platform to build, program, simulate and analyze robots for the Brazilian Robo
 1. Run `npm install` and `npm run construir` (see below), or ask the team for the ready-made file.
 2. Open `dist/Astro Simulation.html` in your browser. It works offline.
 3. The project is saved in your browser. Use **Salvar projeto** (Save project) to download a file and **Abrir projeto** (Open project) to come back to it.
+
+### Publishing a GitHub Pages page
+
+So the team can open the program from a link, without downloading anything:
+1. In the project folder, run `npm run pagina`. It builds the program and writes `docs/index.html` (and `docs/.nojekyll`) next to the project folder, at the root of the repository.
+2. Upload the `docs` folder to GitHub.
+3. On GitHub: **Settings**, **Pages**, **Deploy from a branch**, branch `main`, folder `/docs`, **Save**. The address shows up there in a few minutes, as `https://<user>.github.io/<repository>/`.
+
+On the GitHub Pages page only the file-based classroom works. The live classroom depends on the Astro Simulation link inside Claude. After changing the program, run `npm run pagina` again and upload the new `docs/index.html`.
 
 ## For developers
 
@@ -68,6 +77,8 @@ The code is split into small modules in five layers (`nucleo`, `dominio`, `simul
 - **Import from scanner, track.** The floor color (black line, green, red) only comes if the file has per-vertex color (PLY, OBJ with color) or an embedded texture (GLB). Without color, only relief and walls come in. OBJ+MTL textures are not read. An imported track goes up to 14 × 14 tiles (420 cm a side), cannot be edited in Track and is not drawn in the PDF reports.
 - **Live classroom with an imported track.** The database accepts 256 KB per document. The program refuses, with a warning, a challenge or delivery larger than that. A simple imported 3.6 × 2.7 m track takes about 65 KB. A noisy scan can go over the limit; in that case use the file mode.
 - **Other competitions.** The numbers come from an automatic text reading of the official documents on 24/12/2026 (WRO RoboMission General Rules 2026, FLL Challenge Robot Game 2026-27, RoboCupJunior Rescue Line 2027). Check the manual for your own stage. Not read: the RoboCupJunior robot size limits (General Rules), the FLL launch area and mat, and the WRO mission document. Scoring by mission, moving parts and randomized objects are not simulated. The program does not model robot weight, so that limit is only listed.
+- **Import from scanner, wheels.** The search only works for the car from a 3D file, not for photos. It finds disc-shaped wheels that touch the ground (the arc at the bottom of the side silhouette) and a spherical support ball. Tracks, raised wheels and heavily simplified meshes are not recognized, and sensors and motors never are. The result is a suggestion: check it in Build before simulating.
+- **Robot weight.** The program carries no part weights. The sum uses the weights you type, per part type, and the weight measured on a scale beats the sum. A sum below the limit is never reported as "fits": the program asks you to weigh the robot. Today only WRO has a weight limit in the catalog (1.5 kg, rule 5.2.1). Weight does not enter the simulator's physics.
 - The 3D import features have never been tested with a real scan or real photos, only with synthetic files and images generated in the tests.
 
 ## Roadmap
@@ -91,6 +102,9 @@ The roadmap shows what already exists and what the team plans to do. Items have 
 - [x] Classroom: room with PIN, challenge with deadline and round time, OBR inspection with an on-screen warning of what is missing, teacher table with CSV and project download, live mode and file mode
 - [x] Import from scanner: car from a 3D file (STL, OBJ, PLY, GLB) or from two photos, 3D track with relief and color in the simulator, imported body in Build, attachments kept apart from run records
 - [x] Other competitions: catalog for WRO RoboMission, FLL Challenge and RoboCupJunior Rescue Line with source and reading date, robot size check, round time and an empty arena the size of the table
+- [x] Robot weight in Build (sum per part type and measured weight) and a check against the WRO 1.5 kg limit
+- [x] Wheels and support ball recognized in the car imported from a 3D file, with a button to apply them in Build
+- [x] A GitHub Pages page (`npm run pagina`), tested served over http in a subfolder
 - [x] Quick fixes: Track panel follows the maximum time in the rules, Academy hides physics and noise for custom challenges, mobile and dark-theme review of the newer screens, and the three largest screens split into smaller files
 
 ### Next
@@ -109,11 +123,11 @@ The roadmap shows what already exists and what the team plans to do. Items have 
 - [ ] Grow the Python subset (`with`, sets, `**kwargs`) and tell `int` from `float`
 - [ ] More parts and motor and sensor models in the Build module
 - [ ] Missions with moving parts (WRO and FLL) and scoring by mission
-- [ ] Read color from OBJ+MTL textures and recognize wheels and sensors in an imported mesh
+- [ ] Read color from OBJ+MTL textures and recognize sensors, motors and tracks in an imported mesh
+- [ ] Weights of known parts (hub, motors, sensors) from a checked source, so you do not have to type them all
 
 ### Ideas to evaluate
 
-- [ ] An online demo of the program (for example, GitHub Pages)
 - [ ] An installable version to use offline on a phone or tablet
 - [ ] Interface in English and Spanish
 - [ ] Accessibility review, with full keyboard navigation

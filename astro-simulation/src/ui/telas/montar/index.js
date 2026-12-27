@@ -12,6 +12,7 @@ import { aoMudar } from '../../app/navegacao.js';
 import { TELAS } from '../../app/telas.js';
 import { $, el } from '../../base/dom.js';
 import { br } from '../../base/formato.js';
+import { renderPeso } from './peso.js';
 import { formaPeca } from './pecaSvg.js';
 import { criar3D } from './vista3d.js';
 import { criarVistaLado } from './vistaLado.js';
@@ -28,6 +29,8 @@ const Montar = (() => {
     if (historico.length > 60) historico.shift();
   }
   function mudou() { render(); aoMudar('robo'); }
+  /* o chassi novo substitui o robô, mas os pesos por peça que o usuário digitou continuam valendo */
+  function trocarChassi(k) { const antigos = estado.robo.pesos; estado.robo = CHASSIS[k].fazer(); if (antigos) estado.robo.pesos = antigos; }
   function desfazer() {
     if (!historico.length) return avisar('Nada para desfazer.');
     estado.robo = JSON.parse(historico.pop());
@@ -333,6 +336,7 @@ const Montar = (() => {
     renderChecagem();
     lado.render();
     $('#corpo-opc').hidden = !R().corpo;
+    renderPeso($('#peso-caixa'), { R, guardar });
     if (vista3d) vista3d.atualizar(R());
   }
 
@@ -343,7 +347,7 @@ const Montar = (() => {
       const mini = `<svg viewBox="${-ext} ${-ext} ${ext * 2} ${ext * 2}" aria-hidden="true">` +
         `<polygon points="${r.chassi.pontos.map(p => p[0] + ',' + -p[1]).join(' ')}" fill="${r.chassi.cor}"/>` +
         r.pecas.filter(p => ['roda', 'esteira', 'linha', 'garra'].includes(p.tipo)).map(p => `<rect x="${p.x - p.w / 2}" y="${-p.y - p.l / 2}" width="${p.w}" height="${p.l}" fill="${p.tipo === 'linha' ? '#e8640c' : p.tipo === 'garra' ? '#d9a000' : '#555d65'}"/>`).join('') + '</svg>';
-      const b = el('button', { onclick: () => { guardar(); estado.robo = CHASSIS[k].fazer(); sel = null; vertSel = null; mudou(); avisar('Chassi trocado. "Desfazer" volta o anterior.'); } });
+      const b = el('button', { onclick: () => { guardar(); trocarChassi(k); sel = null; vertSel = null; mudou(); avisar('Chassi trocado. "Desfazer" volta o anterior.'); } });
       b.innerHTML = mini;
       b.append(el('span', null, CHASSIS[k].nome, el('small', null, CHASSIS[k].desc)));
       $('#lista-chassis').append(b);
@@ -366,7 +370,7 @@ const Montar = (() => {
     esquecer: () => { sel = null; vertSel = null; },
     /* para outras telas mudarem o robô com "Desfazer" funcionando */
     aplicar: fn => { guardar(); fn(estado.robo); sel = null; vertSel = null; mudou(); },
-    usarChassi: k => { guardar(); estado.robo = CHASSIS[k].fazer(); sel = null; mudou(); },
+    usarChassi: k => { guardar(); trocarChassi(k); sel = null; mudou(); },
     tecla(e) {
       if (e.key === 'Delete' || e.key === 'Backspace') { apagarSel(); e.preventDefault(); return; }
       const d = { ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, 0.2], ArrowDown: [0, -0.2] }[e.key];

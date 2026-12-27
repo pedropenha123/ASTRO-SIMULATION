@@ -7,6 +7,7 @@
     "construir": "node ferramentas/construir.mjs",
     "verificar": "node ferramentas/verificar.mjs",
     "mapa": "node ferramentas/mapa.mjs",
+    "pagina": "node ferramentas/pagina.mjs",
     "testar": "node tests/rodar.mjs",
     "testar:tudo": "node tests/rodar.mjs --navegador",
     "pronto": "npm run verificar && npm run construir && npm run testar:tudo"

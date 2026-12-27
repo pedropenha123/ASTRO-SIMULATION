@@ -2,6 +2,7 @@
 import { MAX_TRIANGULOS, MAX_VERTICES, empacotarCorpo } from '../../dominio/robo/corpo.js';
 import { cascoConvexo, simplificarConvexo } from '../../nucleo/contorno.js';
 import { extensoes } from './orientacao.js';
+import { acharRodas } from './rodas-na-malha.js';
 import { simplificarMalha } from './simplificar.js';
 
 export const LADO_MAX_ROBO_CM = 60;
@@ -40,6 +41,7 @@ export function converterRobo(m, opc = {}) {
   if (perda > 0.03) avisos.push('Simplificar o contorno em ' + PONTOS_CONTORNO + ' pontos tirou ' + Math.round(perda * 100) + '% da área vista de cima.');
   return {
     corpo: empacotarCorpo(s, { nome: opc.nome, largura: w, comprimento: l, altura: h }), pegada, malha: s,
+    rodas: opc.procurarRodas === false ? null : acharRodas(m.i.length / 3 <= 400000 ? centro : s.v, m.i.length / 3 <= 400000 ? m.i : s.i),
     medidas: { largura: w, comprimento: l, altura: h, triangulos: m.i.length / 3, triangulosMostrados: s.i.length / 3, areaCm2: area(casco) },
     avisos,
   };

@@ -22,12 +22,15 @@ const Competicoes = (() => {
   }
 
   function cartaoRobo(c) {
-    const linhas = conferirRobo(estado.robo, c).map(l => ({
-      c: [el('span', null, l.tema, l.nota ? el('small', { class: 'dica', style: 'display:block' }, l.nota) : null), l.limite === undefined ? '' : cm(l.limite) + (l.tema === 'Peso' ? ' kg' : ' cm'),
-        l.valor === null ? 'não calculado' : cm(l.valor) + ' cm', l.ok === null ? selo('conferir à mão', 'info') : l.ok ? selo('cabe', 'ok') : selo('passa do limite', 'erro')],
-    }));
+    const gramas = n => Math.round(n).toLocaleString('pt-BR') + ' g';
+    const linhas = conferirRobo(estado.robo, c).map(l => {
+      const g = l.unidade === 'g', fmt = n => g ? gramas(n) : cm(n) + ' cm';
+      const valor = l.valor === null ? (g ? 'sem peso informado' : 'não calculado') : fmt(l.valor) + (l.origem ? ' (' + l.origem + ')' : '');
+      return { c: [el('span', null, l.tema, l.nota ? el('small', { class: 'dica', style: 'display:block' }, l.nota) : null), l.limite === undefined ? '' : fmt(l.limite),
+        valor, l.ok === null ? selo(l.rotulo || 'conferir à mão', 'info') : l.ok ? selo('cabe', 'ok') : selo('passa do limite', 'erro')] };
+    });
     return cartao('Seu robô cabe?', [tabela(['Medida', 'Limite', 'Seu robô', 'Situação'], linhas, { empilha: true }),
-      el('p', { class: 'nota' }, 'Medidas do robô atual da aba Montar, com as peças e o corpo importado. Se o limite é "antes da largada", vale o robô na posição de partida.')]);
+      el('p', { class: 'nota' }, 'Medidas do robô atual da aba Montar, com as peças e o corpo importado. O peso vem dos valores que você informou em Montar, em "Peso do robô". Se o limite é "antes da largada", vale o robô na posição de partida.')]);
   }
 
   function cartaoSimulador(c) {
