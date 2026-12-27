@@ -9,6 +9,7 @@ import { exemplo } from './programa/exemplos.js';
 import { JS_MODELO } from './programa/js-padrao.js';
 import { CHASSIS } from './robo/chassis.js';
 import { saneCorpo } from './robo/corpo.js';
+import { sanePesos, saneMedido } from './robo/peso.js';
 import { MODELOS, TIPOS, peca } from './robo/pecas.js';
 import { PORTAS } from './robo/portas.js';
 import { novoId } from '../nucleo/ids.js';
@@ -46,6 +47,9 @@ export function sanear(proj) {
   if (robo.chassi.pontos.length < 3) throw new Error('chassi');
   const corpo = saneCorpo(r.corpo);
   if (corpo) robo.corpo = corpo;
+  const pesos = sanePesos(r.pesos), medido = saneMedido(r.pesoMedidoG);
+  if (pesos) robo.pesos = pesos;
+  if (medido !== null) robo.pesoMedidoG = medido;
   if (r.ligacoes && typeof r.ligacoes === 'object') {
     const lig = {};
     for (const [k, v] of Object.entries(r.ligacoes)) if (/^[A-Z0-9_]{1,20}$/.test(k) && PORTAS.includes(v)) lig[k] = v;

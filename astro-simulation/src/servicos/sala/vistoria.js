@@ -7,7 +7,8 @@ import { mapaPortas } from '../../dominio/robo/portas.js';
 import { assinarPrograma } from '../analise/registro.js';
 
 export const assinaturaDoPrograma = prog => assinarPrograma(prog.py || prog.js || prog);
-export const assinaturaDoRobo = robo => assinarPrograma(robo);
+/* o peso que o aluno digita não muda como o robô anda: fica fora da assinatura, senão os testes da sala perderiam a validade */
+export const assinaturaDoRobo = robo => { const { pesos, pesoMedidoG, ...resto } = robo; return assinarPrograma(resto); };
 
 const vazio = prog => prog.py !== undefined ? !String(prog.py).trim() : prog.js !== undefined ? !String(prog.js).trim() : !(prog.main && prog.main.length);
 

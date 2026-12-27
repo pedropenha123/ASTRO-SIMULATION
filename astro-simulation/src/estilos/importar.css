@@ -31,3 +31,7 @@
 #v-competicoes .corpo-c label > select { width: 100%; max-width: 520px; color: var(--ink); font-size: 14px; }
 #v-competicoes .corpo-c > p { margin: 0; }
 #v-competicoes .corpo-c a { color: var(--accent); }
+
+/* ---- Rodas achadas no modelo ---- */
+#v-importar .rodas-achadas { display: grid; gap: 8px; margin-top: 10px; }
+#v-importar .rodas-achadas h3 { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }

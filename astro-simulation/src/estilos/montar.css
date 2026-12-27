@@ -49,3 +49,11 @@
 .placar .aviso-pista { flex-basis: 100%; color: var(--bad); font-size: 12.5px; }
 .corpo-opc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 6px 10px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); }
 .corpo-opc label { display: flex; align-items: center; gap: 6px; }
+
+/* ---- Peso do robô ---- */
+.peso-caixa summary { cursor: pointer; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.peso-caixa[open] summary { margin-bottom: 8px; }
+.peso-grade { display: grid; grid-template-columns: minmax(0, 1fr) 86px 64px; gap: 6px 8px; align-items: center; font-size: 13px; }
+.peso-grade input, .peso-medido input { width: 100%; box-sizing: border-box; }
+.peso-sub { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.peso-medido { display: grid; gap: 4px; margin-top: 8px; font-size: 13px; }

@@ -21,7 +21,7 @@ function carregarEsbuild() {
 
 const esbuild = carregarEsbuild();
 const resultado = await esbuild.build({
-  entryPoints: [path.join(src, 'ui/app/principal.js')],
+  entryPoints: [path.join(src, 'ui/app/principal.js')], absWorkingDir: raiz,   // comentários com caminhos iguais em qualquer pasta
   bundle: true, format: 'iife', target: 'es2020', write: false, charset: 'utf8', legalComments: 'none', logLevel: 'warning',
 });
 const js = resultado.outputFiles[0].text;

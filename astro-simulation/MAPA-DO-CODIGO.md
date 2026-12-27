@@ -31,12 +31,13 @@ Gerado por `node ferramentas/mapa.mjs`. Cada arquivo começa com um comentário 
     - `formas.js` (16 linhas): Formas geométricas básicas das peças e conversão para as coordenadas do robô.
     - `geometria.js` (119 linhas): Geometria do robô montado: casco, apoios, alcance dos sensores e ângulo de rampa.
     - `pecas.js` (42 linhas): Catálogo de peças, modelos de motor e criação de peças.
+    - `peso.js` (52 linhas): 
     - `portas.js` (32 linhas): Portas do hub SPIKE e ligação dos dispositivos.
   - **sala/**
     - `desafio.js` (37 linhas): Desafio de sala: o que o professor define para os alunos (formato guardado e enviado).
     - `pin.js` (19 linhas): Código (PIN) da sala: 6 dígitos, fácil de ditar e de digitar.
     - `vistoria-itens.js` (40 linhas): Itens da vistoria: o que cada um confere, de onde vem a regra e como o aluno é avisado.
-  - `projeto.js` (129 linhas): Validação de um projeto aberto de arquivo.
+  - `projeto.js` (133 linhas): Validação de um projeto aberto de arquivo.
 - **estilos/**
   - `assistente.css`
   - `base.css`
@@ -81,7 +82,7 @@ Gerado por `node ferramentas/mapa.mjs`. Cada arquivo começa com um comentário 
     - `otimizar.js` (39 linhas): Sugestões de melhoria do código.
     - `python.js` (90 linhas): Analisador de programas em Python (MicroPython do SPIKE).
   - **competicoes/**
-    - `conferencia.js` (22 linhas): Confere o robô e as regras do simulador com o que a competição escolhida pede.
+    - `conferencia.js` (26 linhas): Confere o robô e as regras do simulador com o que a competição escolhida pede.
   - **eletronica/**
     - `verificacao.js` (63 linhas): Verificação elétrica: portas, I²C e coerência com o código gerado.
   - **ensino/**
@@ -101,7 +102,8 @@ Gerado por `node ferramentas/mapa.mjs`. Cada arquivo começa com um comentário 
     - `orientacao.js` (43 linhas): Orientação e unidade: põe a malha em centímetros, com x para a direita, y para a frente e z para cima.
     - `pista-de-malha.js` (185 linhas): Malha 3D da pista -> pista do simulador: mapa de cores, relevo e obstáculos.
     - `ply.js` (80 linhas): Leitor de PLY (texto e binário): vértices com cor opcional e faces.
-    - `robo-de-malha.js` (53 linhas): Malha 3D do carrinho -> corpo do robô (3D na tela) e contorno do chassi (colisões e tamanho).
+    - `robo-de-malha.js` (55 linhas): Malha 3D do carrinho -> corpo do robô (3D na tela) e contorno do chassi (colisões e tamanho).
+    - `rodas-na-malha.js` (126 linhas): 
     - `simplificar.js` (32 linhas): Reduz a malha para mostrar na tela: junta vértices vizinhos numa grade (agrupamento de vértices).
     - `stl.js` (20 linhas): Leitor de STL (binário e texto).
   - **relatorio/**
@@ -117,7 +119,7 @@ Gerado por `node ferramentas/mapa.mjs`. Cada arquivo começa com um comentário 
     - `relogio.js` (24 linhas): Relógio da sala: diferença entre o relógio do aparelho e o do servidor, para a contagem regressiva bater entre aparelhos.
     - `transporte-arquivo.js` (27 linhas): Transporte por arquivo: sem conta e sem internet. O professor passa o código do desafio e importa as entregas.
     - `transporte-online.js` (58 linhas): Transporte ao vivo: a sala no banco de dados do artefato (capacidade `db`).
-    - `vistoria.js` (64 linhas): Vistoria: confere o robô, o programa e os testes de um aluno e diz o que falta.
+    - `vistoria.js` (65 linhas): Vistoria: confere o robô, o programa e os testes de um aluno e diz o que falta.
   - **spike/**
     - `gerador.js` (202 linhas): Gerador de código Python para o hub SPIKE Prime e listas de ligação e compras.
 - **simulacao/**
@@ -170,7 +172,7 @@ Gerado por `node ferramentas/mapa.mjs`. Cada arquivo começa com um comentário 
     - **competicao/**
       - `index.js` (239 linhas): Tela Competição: provas completas com pontuação.
     - **competicoes/**
-      - `index.js` (76 linhas): Tela Outras competições: o que WRO, FLL e RoboCupJunior pedem, se o robô cabe e o que o simulador faz de cada uma.
+      - `index.js` (79 linhas): Tela Outras competições: o que WRO, FLL e RoboCupJunior pedem, se o robô cabe e o que o simulador faz de cada uma.
     - **desafios/**
       - `index.js` (312 linhas): Tela Editor de desafios.
       - `modelo.js` (49 linhas): Editor de desafios: formato dos desafios, critérios e conversões (sem tela).
@@ -188,10 +190,11 @@ Gerado por `node ferramentas/mapa.mjs`. Cada arquivo começa com um comentário 
       - `pista-arquivo.js` (111 linhas): Pista a partir de um arquivo 3D com relevo: cor, rampas e paredes viram uma pista do simulador.
       - `robo-arquivo.js` (45 linhas): Carrinho a partir de um arquivo 3D do scanner (STL, OBJ, PLY ou GLB).
       - `robo-fotos.js` (58 linhas): Carrinho a partir de duas fotos (de cima e de lado): contorno em centímetros e corpo 3D aproximado.
-      - `usar-robo.js` (40 linhas): Passo final do carrinho (arquivo ou fotos): converter, pôr no robô e avisar o que mudou.
+      - `usar-robo.js` (62 linhas): Passo final do carrinho (arquivo ou fotos): converter, pôr no robô e avisar o que mudou.
     - **montar/**
-      - `index.js` (379 linhas): Tela Montar: edição 2D do robô, peças e bico.
+      - `index.js` (383 linhas): Tela Montar: edição 2D do robô, peças e bico.
       - `pecaSvg.js` (30 linhas): Montar: desenho (SVG) de cada tipo de peça na prancheta.
+      - `peso.js` (56 linhas): Montar: caixa "Peso do robô". O peso de cada tipo de peça vem de quem monta; o programa não inventa valores.
       - `vista3d.js` (196 linhas): Vista 3D do robô (WebGL).
       - `vistaLado.js` (87 linhas): Montar: robô visto de lado chegando numa rampa, com os pontos do bico arrastáveis.
     - **pista/**

@@ -30,7 +30,7 @@ export const COMPETICOES = [
       { tema: 'Comprimento antes da largada', maxCm: 25, dim: 'comprimento', nota: 'Regra 5.1.' },
       { tema: 'Altura antes da largada', maxCm: 25, dim: 'altura', nota: 'Regra 5.1.' },
     ],
-    pesoMaxKg: 1.5, pesoNota: 'Regra 5.2.1: peso total até 1,5 kg. O simulador não calcula o peso do seu robô: pese o robô de verdade.',
+    pesoMaxKg: 1.5, pesoNota: 'Regra 5.2.1: peso total até 1,5 kg. O simulador não tem o peso das peças: informe os pesos em Montar ou o peso medido na balança.',
     campo: { larguraCm: 236.2, alturaCm: 114.3, nota: 'Mesa de 2362 × 1143 mm, borda de 50 mm (regra 7.2).' },
     arena: { cols: 8, rows: 4, nome: 'Tapete WRO 2026 (vazio, 240 × 120 cm)', nota: 'O simulador trabalha em ladrilhos de 30 cm, por isso a arena fica um pouco maior que o tapete de 236,2 × 114,3 cm.' },
     resumo: 'O robô é autônomo e resolve as missões do ano sobre um tapete. A pontuação vem de um documento de missão por faixa etária, que não foi lido aqui.',

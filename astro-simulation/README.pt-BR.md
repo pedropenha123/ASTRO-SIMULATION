@@ -10,10 +10,10 @@ Plataforma de montagem, programação, simulação e análise de robôs para a O
 
 | Grupo | Módulo | O que faz |
 |---|---|---|
-| Projeto | **Montar** | Edita o robô em 2D e 3D: chassis prontos, formato do chassi, peças, bicos chanfrados com o perfil de lado editável, vista de lado com rampa de teste e vistoria das regras de construção. |
+| Projeto | **Montar** | Edita o robô em 2D e 3D: chassis prontos, formato do chassi, peças, bicos chanfrados com o perfil de lado editável, vista de lado com rampa de teste, vistoria das regras de construção e uma caixa de peso (soma dos pesos que você informa por peça e o peso medido na balança). |
 | | **Programar e testar** | Programação em blocos arrastáveis, com exemplos, desfazer e avisos quando o programa pede um sensor que o robô não tem. |
 | | **Pista** | Simulador 2D com ladrilhos, rampas, lombadas, obstáculos, gaps e marcadores verdes, e editor de pista. |
-| | **Importar do scanner** | Traz um carro ou uma pista em 3D para o projeto. O carro vem de um arquivo de scanner (STL, OBJ, PLY ou GLB) ou de duas fotos (de cima e de lado); a pista vem de um arquivo 3D com relevo. Mostra as medidas e os avisos antes de aplicar. A pista importada vale no simulador com relevo e, se o arquivo tiver cor, com a linha e os marcadores. |
+| | **Importar do scanner** | Traz um carro ou uma pista em 3D para o projeto. O carro vem de um arquivo de scanner (STL, OBJ, PLY ou GLB) ou de duas fotos (de cima e de lado); a pista vem de um arquivo 3D com relevo. Mostra as medidas e os avisos antes de aplicar. A pista importada vale no simulador com relevo e, se o arquivo tiver cor, com a linha e os marcadores. No carro por arquivo, o programa procura as rodas (e a bola de apoio) pela silhueta de lado e oferece um botão para pô-las em Montar. |
 | | **Código SPIKE** | Gera o programa em Python para o app SPIKE 3, a tabela de portas, a lista de peças, o modelo 3D (STL) e o molde do chassi (SVG). |
 | Simulação | **Competição** | Prova completa com cronômetro, pontuação, penalidades e várias rodadas, com regras configuráveis, o preset "OBR 2026" e uma tabela que confere cada regra com o manual. |
 | | **Replay** | Reproduz uma execução gravada: posição, motores, sensores, bloco em execução e eventos. Também põe duas execuções lado a lado no mesmo relógio, com as trajetórias sobrepostas, o ponto onde elas se separam e o que mudou entre elas (robô, programa, física, regras). |
@@ -33,6 +33,15 @@ Plataforma de montagem, programação, simulação e análise de robôs para a O
 1. Rode `npm install` e `npm run construir` (veja abaixo) ou peça o arquivo pronto à equipe.
 2. Abra `dist/Astro Simulation.html` no navegador. Funciona sem internet.
 3. O projeto fica salvo no próprio navegador. Use **Salvar projeto** para baixar um arquivo e **Abrir projeto** para voltar a ele.
+
+### Publicar uma página no GitHub Pages
+
+Para a equipe abrir o programa por um link, sem baixar nada:
+1. Na pasta do projeto, rode `npm run pagina`. Ele constrói o programa e escreve `docs/index.html` (e `docs/.nojekyll`) ao lado da pasta do projeto, na raiz do repositório.
+2. Envie a pasta `docs` ao GitHub.
+3. No GitHub: **Settings**, **Pages**, **Deploy from a branch**, branch `main`, pasta `/docs`, **Save**. O endereço aparece ali em alguns minutos, no formato `https://<usuário>.github.io/<repositório>/`.
+
+Na página do GitHub Pages só funciona a sala de aula por arquivo. A sala ao vivo depende do link do Astro Simulation dentro do Claude. Depois de mudar o programa, rode `npm run pagina` de novo e envie o `docs/index.html` novo.
 
 ## Para desenvolver
 
@@ -66,6 +75,8 @@ O código está em módulos pequenos, organizados em cinco camadas (`nucleo`, `d
 - **Importar do scanner, pista.** A cor do piso (linha preta, verde, vermelho) só vem se o arquivo tiver cor por vértice (PLY, OBJ com cor) ou textura embutida (GLB). Sem cor, só entram relevo e paredes. Texturas de OBJ+MTL não são lidas. A pista importada vai até 14 × 14 ladrilhos (420 cm de lado), não pode ser editada em Pista e não aparece nos relatórios em PDF.
 - **Sala ao vivo com pista importada.** O banco de dados aceita 256 KB por documento. O programa recusa, com aviso, um desafio ou uma entrega maior que isso. Uma pista importada simples de 3,6 × 2,7 m ocupa cerca de 65 KB. Um scan ruidoso pode passar do limite; nesse caso use a sala por arquivo.
 - **Outras competições.** Os números vêm de uma leitura automática de texto dos documentos oficiais em 24/12/2026 (WRO RoboMission General Rules 2026, FLL Challenge Robot Game 2026-27, RoboCupJunior Rescue Line 2027). Confira no manual da sua etapa. Não foram lidos: os limites de tamanho do robô da RoboCupJunior (regras gerais), a área de lançamento e o tapete da FLL e o documento de missões da WRO. A pontuação por missão, as peças que se movem e os objetos sorteados não são simulados. O programa não modela o peso do robô, então esse limite é só informado.
+- **Importar do scanner, rodas.** A procura vale só para o carro por arquivo 3D, não para fotos. Acha rodas em forma de disco que encostam no chão (o arco aparece embaixo da silhueta de lado) e uma bola de apoio esférica. Esteiras, rodas levantadas e malhas muito simplificadas não são reconhecidas, e sensores e motores nunca são. O resultado é uma sugestão: confira em Montar antes de simular.
+- **Peso do robô.** O programa não traz o peso de nenhuma peça. A soma usa os pesos que você digita, por tipo de peça, e o peso medido na balança vale mais que a soma. Uma soma abaixo do limite nunca é dada como "cabe": o programa pede para pesar. Hoje só a WRO tem limite de peso no catálogo (1,5 kg, regra 5.2.1). O peso não entra na física do simulador.
 - Os recursos de importação 3D nunca foram testados com um scan ou com fotos reais, só com arquivos e imagens sintéticos gerados nos testes.
 
 ## Roadmap
@@ -88,6 +99,9 @@ O roadmap mostra o que já existe e o que a equipe pretende fazer. Os itens não
 - [x] Sala de aula: sala com PIN, desafio com prazo e tempo de rodada, vistoria da OBR com aviso na tela do que falta, tabela do professor com CSV e download do projeto, modo ao vivo e modo por arquivo
 - [x] Importar do scanner: carro por arquivo 3D (STL, OBJ, PLY, GLB) ou por duas fotos, pista 3D com relevo e cor no simulador, corpo importado em Montar, anexos guardados fora dos registros de execução
 - [x] Outras competições: catálogo da WRO RoboMission, FLL Challenge e RoboCupJunior Rescue Line com fonte e data de leitura, conferência de tamanho do robô, tempo da rodada e arena vazia do tamanho da mesa
+- [x] Peso do robô em Montar (soma por tipo de peça e peso medido) e conferência do limite de 1,5 kg da WRO
+- [x] Rodas e bola de apoio reconhecidas no carro importado por arquivo 3D, com botão para aplicar em Montar
+- [x] Página para o GitHub Pages (`npm run pagina`), testada servida por http numa subpasta
 - [x] Pendências rápidas: painel da Pista com o tempo máximo das regras, Academia sem física e ruído repetidos em desafio próprio, revisão no celular e no tema escuro das telas novas e divisão das três telas maiores em arquivos menores
 - [x] Arquitetura em cinco camadas, com verificação automática e testes de simulação e de tela
 
@@ -107,11 +121,11 @@ O roadmap mostra o que já existe e o que a equipe pretende fazer. Os itens não
 - [ ] Ampliar o subconjunto de Python (`with`, conjuntos, `**kwargs`) e distinguir `int` de `float`
 - [ ] Mais peças e modelos de motor e sensor no módulo Montar
 - [ ] Missões com peças que se movem (WRO e FLL) e pontuação por missão
-- [ ] Ler cor de textura de OBJ+MTL e reconhecer rodas e sensores na malha importada
+- [ ] Ler cor de textura de OBJ+MTL e reconhecer sensores, motores e esteiras na malha importada
+- [ ] Pesos de peças conhecidas (hub, motores, sensores) vindos de uma fonte conferida, para não precisar digitar tudo
 
 ### Ideias para avaliar
 
-- [ ] Demonstração online do programa (por exemplo, GitHub Pages)
 - [ ] Versão instalável para usar offline no celular ou no tablet
 - [ ] Interface em inglês e em espanhol
 - [ ] Revisão de acessibilidade, com navegação completa pelo teclado

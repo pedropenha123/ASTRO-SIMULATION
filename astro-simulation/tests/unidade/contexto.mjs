@@ -86,3 +86,8 @@ import { anexar, recuperar, levePista, leveRobo, hidratarPista, semCorpo } from 
 export const importacao = { lerMalha, formatoDe, orientar, sugerir, extensoes, rasterizar, montarPista, converterPista, classificarCor, corMalha, alturaMalha, relevoMalha, distLinhaMalha, lerMalhaPista, corEm, distLinha, relevoEm, comprimirRLE, descomprimirRLE, paraBase64, deBase64, converterRobo, aplicarCorpo, simplificarMalha, empacotarCorpo, lerCorpo, saneCorpo, girar, segmentar, escalaDe, contornoDaFoto, construirPorFotos, anexar, recuperar, levePista, leveRobo, hidratarPista, semCorpo };
 export const sala = { novoPin, normalizarPin, pinValido, formatarPin, normalizarDesafio, ITENS_VISTORIA, vistoriar, resumoFaltas, resumoDoTeste, assinaturaDoPrograma, assinaturaDoRobo, montarEntrega, lerEntrega, seloDe, projetoDaEntrega, dossieDaEntrega, gerarCodigo, lerCodigo, deslocamentoDoRelogio, restanteMs, formatarRestante, criarTransporteOnline, criarTransporteArquivo, REGRAS_DB, erroDoBanco, ErroSala, SalaProfessor, SalaAluno };
 export const competicoes = { COMPETICOES, competicao, arenaVazia, conferirRobo, regrasComTempo, arenaDaCompeticao };
+import { pesoDoRobo, pesoContraLimite } from '../../src/dominio/robo/peso.js';
+import { projetoNovo } from '../../src/dominio/projeto.js';
+export const peso = { pesoDoRobo, pesoContraLimite, projetoNovo };
+import { acharRodas, aplicarRodas } from '../../src/servicos/importacao/rodas-na-malha.js';
+export const rodas = { acharRodas, aplicarRodas };
